@@ -1,0 +1,48 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { startTestApp } = require("./helpers");
+const { query } = require("../config/db");
+
+let app;
+test.before(async () => { app = await startTestApp(); });
+test.after(() => app.stop());
+
+test("the 6th wrong password in 15 minutes is blocked, even if the 7th is right", async () => {
+  await app.createUser("hema");
+  const client = app.createClient();
+  const login = (password) => client.call("POST", "/auth/login", { email: "hema@test.example", password });
+  await query("DELETE FROM login_attempts");
+
+  for (let count = 1; count <= 5; count += 1) assert.equal((await login("wrong-password")).status, 401);
+  assert.equal((await login("wrong-password")).status, 429);
+  assert.equal((await login("test-password")).status, 429);
+
+  await query("UPDATE login_attempts SET created_at = now() - interval '16 minutes'");
+  assert.equal((await login("test-password")).status, 200);
+});
+
+test("unknown email and wrong password give the same answer", async () => {
+  await app.createUser("isha");
+  await query("DELETE FROM login_attempts");
+  const wrong = await app.createClient().call("POST", "/auth/login", { email: "isha@test.example", password: "wrong-password" });
+  const unknown = await app.createClient().call("POST", "/auth/login", { email: "nobody@test.example", password: "wrong-password" });
+  assert.deepEqual([wrong.status, wrong.body], [unknown.status, unknown.body]);
+});
+
+test("bad sign-up input and duplicate emails are refused", async () => {
+  await query("DELETE FROM login_attempts");
+  const register = (body) => app.createClient().call("POST", "/auth/register", { name: "J", email: "j@test.example", password: "test-password", ...body });
+  assert.equal((await register({ password: "short12" })).status, 400);
+  assert.equal((await register({ email: "not-an-email" })).status, 400);
+  assert.equal((await register({ email: { $ne: null } })).status, 400);
+  assert.equal((await register({})).status, 201);
+  assert.equal((await register({ email: "J@TEST.example" })).status, 409);
+});
+
+test("the demo account is read-only", async () => {
+  const client = await app.createUser("demo");
+  await query("UPDATE users SET is_demo = TRUE WHERE id = $1", [client.user.id]);
+  assert.equal((await client.call("GET", "/recommendations")).status, 200);
+  assert.equal((await client.call("POST", "/cycles", { startDate: "2026-01-01" })).body.code, "DEMO_READ_ONLY");
+  assert.equal((await client.call("DELETE", "/profile", { password: "test-password" })).status, 403);
+});

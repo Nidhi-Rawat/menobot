@@ -1,17 +1,46 @@
 const express = require("express");
-const { getRootMessage } = require("../controllers/rootController");
-const healthRoutes = require("./healthRoutes");
-const chatRoutes = require("./chatRoutes");
-const mealRoutes = require("./mealRoutes");
-const insightRoutes = require("./insightRoutes");
+const { requireUser, blockDemoWrites } = require("../middleware/auth");
+const { query } = require("../config/db");
+const auth = require("../controllers/authController");
+const cycles = require("../controllers/cycleController");
+const symptoms = require("../controllers/symptomController");
+const recommendations = require("../controllers/recommendationController");
+const chat = require("../controllers/chatController");
 
 const router = express.Router();
 
-router.get("/", getRootMessage);
-router.use("/api/health", healthRoutes);
-router.use("/api/chat", chatRoutes);
-router.use("/api/meals", mealRoutes);
-router.use("/api/insights", insightRoutes);
-router.use("/api/data", healthRoutes);
+// Public routes
+router.get("/health", async (req, res) => {
+  await query("SELECT 1");
+  res.json({ status: "ok" });
+});
+router.post("/auth/register", auth.register);
+router.post("/auth/login", auth.login);
+router.post("/auth/logout", auth.logout);
+
+// Everything below needs a logged-in user
+router.use(requireUser, blockDemoWrites);
+
+router.get("/auth/me", auth.me);
+router.put("/profile", auth.updateProfile);
+router.delete("/profile", auth.deleteAccount);
+
+router.get("/cycles", cycles.list);
+router.post("/cycles", cycles.create);
+router.get("/cycles/calendar", cycles.calendar);
+router.put("/cycles/:id", cycles.update);
+router.delete("/cycles/:id", cycles.remove);
+
+router.get("/symptoms", symptoms.list);
+router.post("/symptoms", symptoms.save);
+router.delete("/symptoms/:id", symptoms.remove);
+
+router.get("/recommendations", recommendations.get);
+router.post("/pcos", recommendations.savePcos);
+
+router.get("/chat", chat.list);
+router.post("/chat", chat.send);
+router.put("/chat/consent", chat.setConsent);
+router.delete("/chat", chat.clear);
 
 module.exports = router;
