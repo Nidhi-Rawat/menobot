@@ -1,0 +1,53 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { getPhaseForDay, getCurrentPhase, buildCalendar } = require("../rules/phase");
+const { predictNextPeriod } = require("../rules/cycle");
+
+const periods = [{ startDate: "2026-01-01", endDate: "2026-01-05" }];
+
+test("bug 3: one rule for every phase boundary in a 28-day cycle", () => {
+  const phaseOn = (day) => getPhaseForDay(day, 28, 5);
+  assert.equal(phaseOn(5), "menstrual");
+  assert.equal(phaseOn(6), "follicular");
+  assert.equal(phaseOn(12), "follicular");
+  assert.equal(phaseOn(13), "ovulation");
+  assert.equal(phaseOn(15), "ovulation");
+  assert.equal(phaseOn(16), "luteal");
+});
+
+test("ovulation moves with cycle length", () => {
+  assert.equal(getPhaseForDay(14, 35, 5), "follicular");
+  assert.equal(getPhaseForDay(21, 35, 5), "ovulation");
+});
+
+test("bug 4: the same log gives a new phase as days pass", () => {
+  assert.equal(getCurrentPhase(periods, 28, "2026-01-02").key, "menstrual");
+  assert.equal(getCurrentPhase(periods, 28, "2026-01-14").key, "ovulation");
+  assert.equal(getCurrentPhase(periods, 28, "2026-01-20").key, "luteal");
+});
+
+test("day 28 is on time and day 29 is late", () => {
+  assert.equal(getCurrentPhase(periods, 28, "2026-01-28").isLate, false);
+  assert.equal(getCurrentPhase(periods, 28, "2026-01-29").isLate, true);
+});
+
+test("calendar and current phase agree on every day", () => {
+  for (let day = 1; day <= 28; day += 1) {
+    const today = `2026-01-${String(day).padStart(2, "0")}`;
+    const [cell] = buildCalendar(periods, predictNextPeriod(["2026-01-01"], today), today, today, today);
+    assert.equal(cell.phase, getCurrentPhase(periods, 28, today).key);
+  }
+});
+
+test("calendar projects the next cycle, but leaves the future blank when late", () => {
+  const starts = ["2026-01-01"];
+  const onTime = buildCalendar(periods, predictNextPeriod(starts, "2026-01-10"), "2026-01-10", "2026-01-29", "2026-01-29")[0];
+  assert.deepEqual([onTime.phase, onTime.isPredictedStart], ["menstrual", true]);
+  const late = buildCalendar(periods, predictNextPeriod(starts, "2026-02-02"), "2026-02-02", "2026-02-03", "2026-02-03")[0];
+  assert.equal(late.phase, null);
+});
+
+test("days before the first logged period have no phase", () => {
+  const [cell] = buildCalendar(periods, predictNextPeriod(["2026-01-01"], "2026-01-10"), "2026-01-10", "2025-12-31", "2025-12-31");
+  assert.equal(cell.phase, null);
+});

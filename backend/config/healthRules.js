@@ -1,0 +1,32 @@
+// Every health number used by the rules lives here, with where it came from.
+// All of these are listed in docs/DECISIONS.md as "to confirm with guide".
+module.exports = {
+  cycle: {
+    defaultLength: 28, // NHS: periods come around every 28 days on average
+    defaultPeriodLength: 5, // NHS: a period lasts 2 to 7 days
+    maxUsualPeriodLength: 7, // NHS: see a GP if periods last longer than 7 days
+    minUsualGap: 21, // NHS: irregular if the gap is less than 21 days
+    maxUsualGap: 35, // NHS: irregular if the gap is more than 35 days
+    recentGaps: 6, // project choice: average the last 6 gaps
+  },
+  phase: {
+    ovulationDaysBeforeNextPeriod: 14, // common estimate; NHS: around day 14 of a 28-day cycle
+    ovulationPhaseMargin: 1, // project choice: show 1 day either side
+    fertileDaysBeforeOvulation: 5, // Johns Hopkins: the 5 days before ovulation, the day itself and the day after
+    fertileDaysAfterOvulation: 1,
+  },
+  predictionRange: {
+    gapsNeeded: 3, // project choice: fewer gaps than this cannot show how much the cycle varies
+    marginWithoutHistory: 5, // project choice
+    minMargin: 1, // project choice
+  },
+  pain: {
+    weights: { cramps: 0.4, mood: 0.2, fatigue: 0.2, flow: 0.2 }, // from the original project code
+    moderateFrom: 4, // NIH Pain Consortium scale: 4-6 moderate
+    severeFrom: 7, // NIH Pain Consortium scale: 7-10 severe
+  },
+  pcos: {
+    missedGapDays: 90, // project reading of NHS "missed your period 3 times in a row"
+    severalIndicators: 2, // project choice: how many of the 5 signs give the stronger message
+  },
+};

@@ -1,21 +1,33 @@
 {
   "name": "menobot",
   "version": "1.0.0",
-  "description": "",
+  "description": "MenoBot API",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "migrate": "node db/migrate.js",
+    "db:local": "node scripts/localDatabase.js",
+    "seed": "node scripts/seedDemo.js",
+    "accuracy": "node scripts/accuracyReport.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "cors": "^2.8.6",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "express-rate-limit": "^8.3.2",
     "helmet": "^8.1.0",
-    "mongoose": "^9.4.1"
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
