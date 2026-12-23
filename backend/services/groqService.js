@@ -16,12 +16,12 @@ const SYSTEM_PROMPT = [
 
 const unavailable = (status, message, code) => new AppError(status, `${message} The rest of the app still works.`, code);
 
-async function askGroq(history, question, facts) {
+// The only function that talks to Groq. Every failure becomes a clear message.
+async function callGroq({ messages, maxTokens = 900, timeoutMs = TIMEOUT_MS, json = false }) {
   if (!process.env.GROQ_API_KEY) {
-    throw unavailable(503, "The AI chat is not set up on this server.", "AI_NO_KEY");
+    throw unavailable(503, "The AI is not set up on this server.", "AI_NO_KEY");
   }
 
-  const context = facts.length ? `\nFacts from the user's own log: ${facts.join(" ")}` : "";
   let response;
   let body;
 
@@ -32,14 +32,11 @@ async function askGroq(history, question, facts) {
       body: JSON.stringify({
         model: MODEL,
         reasoning_effort: "low",
-        max_completion_tokens: 900,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT + context },
-          ...history,
-          { role: "user", content: question },
-        ],
+        max_completion_tokens: maxTokens,
+        messages,
+        ...(json && { response_format: { type: "json_object" } }),
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     body = await response.json();
   } catch (error) {
@@ -53,13 +50,13 @@ async function askGroq(history, question, facts) {
 
   if (response.status === 401 || response.status === 403) {
     console.error("Groq rejected the API key");
-    throw unavailable(503, "The AI chat is not available because its key was rejected.", "AI_BAD_KEY");
+    throw unavailable(503, "The AI is not available because its key was rejected.", "AI_BAD_KEY");
   }
   if (response.status === 429) {
     throw unavailable(429, "The AI is busy right now. Please wait a minute and try again.", "AI_RATE_LIMIT");
   }
 
-  // The chat shows plain text, so remove markdown the model adds anyway.
+  // The app shows plain text, so remove markdown the model adds anyway.
   const answer = body?.choices?.[0]?.message?.content?.replace(/\*\*|^#+ /gm, "").trim();
   if (!response.ok || !answer) {
     console.error("Groq gave no usable answer, status", response.status);
@@ -68,4 +65,12 @@ async function askGroq(history, question, facts) {
   return answer;
 }
 
-module.exports = askGroq;
+// The chat.
+function askGroq(history, question, facts) {
+  const context = facts.length ? `\nFacts from the user's own log: ${facts.join(" ")}` : "";
+  return callGroq({
+    messages: [{ role: "system", content: SYSTEM_PROMPT + context }, ...history, { role: "user", content: question }],
+  });
+}
+
+module.exports = { askGroq, callGroq };

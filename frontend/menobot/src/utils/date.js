@@ -21,3 +21,17 @@ export function shiftMonth(month, amount) {
   const [year, number] = month.split('-').map(Number)
   return new Date(Date.UTC(year, number - 1 + amount, 1)).toISOString().slice(0, 7)
 }
+
+// The days of a month, and how many empty cells come before the 1st (Sunday first).
+export function getMonthDays(month) {
+  const [year, number] = month.split('-').map(Number)
+  const count = new Date(Date.UTC(year, number, 0)).getUTCDate()
+  return {
+    blanks: new Date(`${month}-01T00:00:00Z`).getUTCDay(),
+    days: Array.from({ length: count }, (_, index) => toIso(year, number, index + 1)),
+  }
+}
+
+export function shiftDay(iso, amount) {
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + amount * 86400000).toISOString().slice(0, 10)
+}

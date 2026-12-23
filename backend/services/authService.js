@@ -36,7 +36,7 @@ async function register({ email, password, name }, ip) {
   await limitAttempts(email, ip);
   const passwordHash = await bcrypt.hash(password, HASH_ROUNDS);
   const user = await users.createUser({ email, passwordHash, name });
-  if (!user) throw new AppError(409, "An account with this email already exists. Please log in.");
+  if (!user) throw new AppError(409, "You already have an account.", "EMAIL_TAKEN");
   return { user, token: await startSession(user.id) };
 }
 

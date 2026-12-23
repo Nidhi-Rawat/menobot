@@ -44,6 +44,8 @@ export const login = (form) => request('/auth/login', { method: 'POST', body: fo
 export const logout = () => request('/auth/logout', { method: 'POST' })
 export const getMe = () => request('/auth/me')
 export const updateProfile = (form) => request('/profile', { method: 'PUT', body: form })
+export const finishSetup = (answers) => request('/setup', { method: 'POST', body: answers })
+export const setAiConsent = (allowed) => request('/ai-consent', { method: 'PUT', body: { allowed } })
 export const deleteAccount = (password) => request('/profile', { method: 'DELETE', body: { password } })
 
 export const getPeriods = () => request('/cycles')
@@ -55,10 +57,14 @@ export const getCalendar = (month) => request(`/cycles/calendar?month=${month}`)
 export const getSymptoms = () => request('/symptoms')
 export const saveSymptoms = (entry) => request('/symptoms', { method: 'POST', body: entry })
 
-export const getRecommendations = (query = '') => request(`/recommendations${query}`)
+export const getFlow = () => request('/flow')
+export const saveFlow = (entry) => request('/flow', { method: 'POST', body: entry })
+
+export const getRecommendations = () => request('/recommendations')
+export const getMeals = () => request('/meals')
+export const explainInsights = () => request('/insights/explain', { method: 'POST' })
 export const savePcosAnswers = (answers) => request('/pcos', { method: 'POST', body: answers })
 
 export const getChat = () => request('/chat')
 export const sendMessage = (message) => request('/chat', { method: 'POST', body: { message } })
-export const setChatConsent = (allowed) => request('/chat/consent', { method: 'PUT', body: { allowed } })
 export const clearChat = () => request('/chat', { method: 'DELETE' })

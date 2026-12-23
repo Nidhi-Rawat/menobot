@@ -2,7 +2,7 @@ import { ButtonLink } from './ui'
 
 function EmptyStateCard({
   title = 'Start with your last period',
-  description = 'Log when your last period started. Predictions, phases and meal ideas appear right after that.',
+  description = 'Log when your last period started. Add past periods too, if you remember them. Predictions, phases and meal ideas appear right after that.',
   to = '/periods',
   action = 'Log a period',
 }) {

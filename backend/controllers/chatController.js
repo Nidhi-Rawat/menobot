@@ -1,16 +1,15 @@
 const chat = require("../repositories/chatRepository");
-const users = require("../repositories/userRepository");
-const askGroq = require("../services/groqService");
+const { askGroq } = require("../services/groqService");
 const { pickContext, removePersonalDetails } = require("../services/chatContext");
 const { loadRecommendations } = require("./recommendationController");
 const findRedFlag = require("../rules/redFlags");
 const validate = require("./validate");
+const { MAX_AI_PER_HOUR } = require("../config/limits");
 const { AppError } = require("../middleware/errors");
 
-const MAX_PER_HOUR = 30;
 const TURNS_SENT = 6;
 
-const list = async (req, res) => res.json({ consent: req.user.aiConsent, messages: await chat.listMessages(req.user.id) });
+const list = async (req, res) => res.json({ messages: await chat.listMessages(req.user.id) });
 
 async function send(req, res) {
   const message = validate.text(req.body?.message, "Message", 1000);
@@ -23,9 +22,9 @@ async function send(req, res) {
   }
 
   // 2. Nothing goes to the AI provider without permission.
-  if (!req.user.aiConsent) throw new AppError(403, "Please agree to AI chat first.", "CONSENT_NEEDED");
-  if ((await chat.recordAiRequest(req.user.id, 60)) > MAX_PER_HOUR) {
-    throw new AppError(429, `You can ask ${MAX_PER_HOUR} questions an hour. Please come back later.`, "CHAT_LIMIT");
+  if (!req.user.aiConsent) throw new AppError(403, "Please agree to AI first.", "CONSENT_NEEDED");
+  if ((await chat.recordAiRequest(req.user.id, 60)) > MAX_AI_PER_HOUR) {
+    throw new AppError(429, `You can ask ${MAX_AI_PER_HOUR} questions an hour. Please come back later.`, "CHAT_LIMIT");
   }
 
   // 3. Send the question, a few recent AI turns, and only the facts it needs.
@@ -40,15 +39,9 @@ async function send(req, res) {
   return res.json({ reply, source: "ai" });
 }
 
-async function setConsent(req, res) {
-  const allowed = validate.bool(req.body?.allowed, "Consent");
-  await users.setAiConsent(req.user.id, allowed);
-  res.json({ consent: allowed });
-}
-
 async function clear(req, res) {
   await chat.deleteMessages(req.user.id);
   res.status(204).end();
 }
 
-module.exports = { list, send, setConsent, clear };
+module.exports = { list, send, clear };

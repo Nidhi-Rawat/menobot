@@ -10,7 +10,8 @@ const { addDays } = require("../rules/dates");
 const DEMO = { email: "demo@menobot.example", password: "demo-menobot", name: "Demo (synthetic data)" };
 const GAPS = [27, 31, 29, 34, 28, 30, 29];
 const DAYS_SINCE_LAST_START = 18;
-const SYMPTOMS = [[1, 4, 3, 4, 4], [2, 5, 4, 4, 5], [5, 2, 2, 2, 2], [12, 1, 1, 2, 1], [17, 3, 4, 3, 1]];
+const SYMPTOMS = [[1, 4, 3, 4, 3], [2, 5, 4, 4, 4], [5, 2, 2, 2, 2], [12, 1, 1, 2, 1], [17, 3, 4, 3, 1]];
+const FLOW_DAYS = [[3, 4], [4, 3]];
 
 async function seed() {
   const today = new Date().toISOString().slice(0, 10);
@@ -22,7 +23,7 @@ async function seed() {
     await client.query("BEGIN");
     await client.query("DELETE FROM users WHERE email = $1 AND is_demo", [DEMO.email]);
     const { rows } = await client.query(
-      "INSERT INTO users (email, password_hash, name, is_demo) VALUES ($1, $2, $3, TRUE) RETURNING id",
+      "INSERT INTO users (email, password_hash, name, is_demo, usual_flow, setup_done_at) VALUES ($1, $2, $3, TRUE, 4, now()) RETURNING id",
       [DEMO.email, await bcrypt.hash(DEMO.password, HASH_ROUNDS), DEMO.name]
     );
     const userId = rows[0].id;
@@ -37,6 +38,15 @@ async function seed() {
         await client.query(
           "INSERT INTO symptom_logs (user_id, log_date, cramps, mood, fatigue, flow) VALUES ($1, $2, $3, $4, $5, $6)",
           [userId, addDays(start, day - 1), cramps, mood, fatigue, flow]
+        );
+      }
+    }
+    // Flow for the other days of the last 3 periods. Days that already have an entry keep it.
+    for (const start of starts.slice(-3)) {
+      for (const [day, flow] of FLOW_DAYS) {
+        await client.query(
+          "INSERT INTO symptom_logs (user_id, log_date, flow) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+          [userId, addDays(start, day - 1), flow]
         );
       }
     }

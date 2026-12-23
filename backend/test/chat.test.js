@@ -36,7 +36,7 @@ test("without consent nothing is sent to the AI, but red flags still get an answ
 });
 
 test("with consent the answer is saved, and no name, email or prompt leaks", async () => {
-  await user.call("PUT", "/chat/consent", { allowed: true });
+  await user.call("PUT", "/ai-consent", { allowed: true });
   fakeGroq(reply(200, "Try dal and spinach."));
   const result = await ask("I am Priya, what should I eat?");
   assert.deepEqual(result.body, { reply: "Try dal and spinach.", source: "ai" });
@@ -72,7 +72,7 @@ test("each AI failure has its own clear message and saves nothing", async () => 
 test("the hourly limit counts parallel requests and survives deleting the chat", async () => {
   process.env.GROQ_API_KEY = "test-key";
   const heavyUser = await app.createUser("rekha");
-  await heavyUser.call("PUT", "/chat/consent", { allowed: true });
+  await heavyUser.call("PUT", "/ai-consent", { allowed: true });
   fakeGroq(reply(200, "ok"));
   const send = () => heavyUser.call("POST", "/chat", { message: "What should I eat?" });
   await Promise.all(Array.from({ length: 35 }, send));

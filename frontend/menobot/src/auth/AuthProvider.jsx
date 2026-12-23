@@ -43,9 +43,11 @@ function AuthProvider({ children }) {
       user,
       isChecking,
       startError,
+      setUser,
       login: async (form) => setUser((await api.login(form)).user),
       register: async (form) => setUser((await api.register(form)).user),
       updateProfile: async (form) => setUser((await api.updateProfile(form)).user),
+      setAiConsent: async (allowed) => setUser((await api.setAiConsent(allowed)).user),
       logout: async () => {
         await api.logout()
         clearOldBrowserData()

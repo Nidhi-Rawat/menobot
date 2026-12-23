@@ -1,16 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/context'
-import { DIET_OPTIONS, REGION_OPTIONS } from '../utils/options'
+import { ALLERGY_OPTIONS, AVOID_OPTIONS, DIET_OPTIONS, FLOW_OPTIONS } from '../utils/options'
+import FoodPicker from './FoodPicker'
 import { Button, Field, Notice, Select } from './ui'
+
+const FLOW_CHOICES = [{ value: '', label: 'Not sure' }, ...FLOW_OPTIONS.slice(1)]
+const toNumber = (value) => (value === '' ? null : Number(value))
 
 function ProfileDialog({ onClose }) {
   const { user, updateProfile, deleteAccount } = useAuth()
   const dialogRef = useRef(null)
   const [form, setForm] = useState({
     name: user.name,
-    region: user.region,
     diet: user.diet,
     typicalCycleLength: user.typicalCycleLength ?? '',
+    typicalPeriodLength: user.typicalPeriodLength ?? '',
+    usualFlow: user.usualFlow ?? '',
+    avoidFoods: user.avoidFoods,
+    allergies: user.allergies,
   })
   const [password, setPassword] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
@@ -37,9 +44,13 @@ function ProfileDialog({ onClose }) {
 
   function handleSave(event) {
     event.preventDefault()
-    const typicalCycleLength = form.typicalCycleLength === '' ? null : Number(form.typicalCycleLength)
     run(async () => {
-      await updateProfile({ ...form, typicalCycleLength })
+      await updateProfile({
+        ...form,
+        typicalCycleLength: toNumber(form.typicalCycleLength),
+        typicalPeriodLength: toNumber(form.typicalPeriodLength),
+        usualFlow: toNumber(form.usualFlow),
+      })
       window.location.reload() // every page then shows results for the new settings
     })
   }
@@ -65,8 +76,16 @@ function ProfileDialog({ onClose }) {
             value={form.typicalCycleLength} onChange={handleChange}
             hint="Used only until you have logged 2 periods."
           />
-          <Select label="Food region" name="region" value={form.region} onChange={handleChange} options={REGION_OPTIONS} />
+          <Field
+            label="Usual period length in days (optional)" name="typicalPeriodLength" type="number" min="1" max="30"
+            value={form.typicalPeriodLength} onChange={handleChange} hint="Used only until a logged period has both dates."
+          />
+          <Select label="Usual flow" name="usualFlow" value={form.usualFlow} onChange={handleChange} options={FLOW_CHOICES} />
           <Select label="Diet" name="diet" value={form.diet} onChange={handleChange} options={DIET_OPTIONS} />
+        </div>
+        <div className="mt-4 space-y-4">
+          <FoodPicker label="Foods to avoid" options={AVOID_OPTIONS} value={form.avoidFoods} onChange={(avoidFoods) => setForm((current) => ({ ...current, avoidFoods }))} />
+          <FoodPicker label="Allergies" options={ALLERGY_OPTIONS} value={form.allergies} onChange={(allergies) => setForm((current) => ({ ...current, allergies }))} />
         </div>
         <div className="mt-5 flex justify-end gap-3">
           <Button variant="secondary" onClick={onClose}>Close</Button>
@@ -80,7 +99,7 @@ function ProfileDialog({ onClose }) {
         {isDeleting ? (
           <form onSubmit={handleDelete}>
             <p className="text-sm text-slate-700">
-              This permanently deletes your account, periods, symptoms, PCOS answers and chats. It cannot be undone.
+              This permanently deletes your account, periods, flow, symptoms, PCOS answers, meal ideas and chats. It cannot be undone.
             </p>
             <Field
               label="Type your password to confirm" type="password" autoComplete="current-password" className="mt-3"

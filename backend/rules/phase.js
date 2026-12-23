@@ -17,23 +17,25 @@ function getPhaseForDay(cycleDay, cycleLength, periodLength) {
 
 const loggedLength = (period) => (period.endDate ? daysBetween(period.startDate, period.endDate) + 1 : null);
 
-// Usual period length from finished periods, or the default.
-function getUsualPeriodLength(periods) {
+// Usual period length from finished periods, then the user's own answer, then the default.
+function getUsualPeriodLength(periods, typicalPeriodLength = null) {
   const lengths = periods.map(loggedLength).filter(Boolean).slice(-config.cycle.recentGaps);
-  return lengths.length ? Math.round(mean(lengths)) : config.cycle.defaultPeriodLength;
+  return lengths.length ? Math.round(mean(lengths)) : typicalPeriodLength || config.cycle.defaultPeriodLength;
 }
 
 // periods must be sorted by startDate, oldest first.
-function getCurrentPhase(periods, cycleLength, today) {
+function getCurrentPhase(periods, cycleLength, today, typicalPeriodLength) {
   const last = periods.at(-1);
   if (!last || last.startDate > today) return null;
 
   const cycleDay = daysBetween(last.startDate, today) + 1;
-  const periodLength = loggedLength(last) || getUsualPeriodLength(periods);
+  const periodLength = loggedLength(last) || Math.max(getUsualPeriodLength(periods, typicalPeriodLength), last.bleedingDays || 0);
   const key = getPhaseForDay(cycleDay, cycleLength, periodLength);
   const isDueToday = cycleDay === cycleLength + 1;
   const isLate = cycleDay > cycleLength + 1;
-  const ovulationDate = addDays(last.startDate, cycleLength - config.phase.ovulationDaysBeforeNextPeriod - 1);
+  // In a very short cycle the estimate would fall before the period even starts, so there is none.
+  const ovulationDay = cycleLength - config.phase.ovulationDaysBeforeNextPeriod;
+  const ovulationDate = ovulationDay >= 1 ? addDays(last.startDate, ovulationDay - 1) : null;
 
   return {
     key,
@@ -42,19 +44,19 @@ function getCurrentPhase(periods, cycleLength, today) {
     isLate,
     periodLength,
     ovulationDate,
-    fertileStart: addDays(ovulationDate, -config.phase.fertileDaysBeforeOvulation),
-    fertileEnd: addDays(ovulationDate, config.phase.fertileDaysAfterOvulation),
+    fertileStart: ovulationDate && addDays(ovulationDate, -config.phase.fertileDaysBeforeOvulation),
+    fertileEnd: ovulationDate && addDays(ovulationDate, config.phase.fertileDaysAfterOvulation),
     reason: isDueToday
       ? `Your usual ${cycleLength}-day cycle ended yesterday, so your next period is expected today.`
       : isLate
         ? `Today is day ${cycleDay}, past your usual ${cycleLength}-day cycle, so the phase is only a guess until your next period is logged.`
-        : `Today is day ${cycleDay} of a ${cycleLength}-day cycle. Period days are 1-${periodLength} and ovulation is estimated around day ${cycleLength - config.phase.ovulationDaysBeforeNextPeriod}.`,
+        : `Today is day ${cycleDay} of a ${cycleLength}-day cycle. Period days are 1-${periodLength}${ovulationDate ? ` and ovulation is estimated around day ${ovulationDay}` : ". The cycle is too short to estimate ovulation"}.`,
   };
 }
 
 // One entry per day from firstDay to lastDay, for the dashboard calendar.
-function buildCalendar(periods, prediction, today, firstDay, lastDay) {
-  const usualPeriodLength = getUsualPeriodLength(periods);
+function buildCalendar(periods, prediction, today, firstDay, lastDay, typicalPeriodLength) {
+  const usualPeriodLength = getUsualPeriodLength(periods, typicalPeriodLength);
   const days = [];
 
   for (let date = firstDay; date <= lastDay; date = addDays(date, 1)) {
@@ -66,7 +68,7 @@ function buildCalendar(periods, prediction, today, firstDay, lastDay) {
       const next = periods[index + 1];
       let cycleLength = next ? daysBetween(period.startDate, next.startDate) : prediction.cycleLength;
       let cycleDay = daysBetween(period.startDate, date) + 1;
-      let periodLength = loggedLength(period) || usualPeriodLength;
+      let periodLength = loggedLength(period) || Math.max(usualPeriodLength, period.bleedingDays || 0);
       const isOverdue = !next && prediction.date < today;
 
       // Only future days are projected into the next cycle. Until it is logged, today stays in this one.
@@ -90,4 +92,4 @@ function buildCalendar(periods, prediction, today, firstDay, lastDay) {
   return days;
 }
 
-module.exports = { LABELS, getPhaseForDay, getUsualPeriodLength, getCurrentPhase, buildCalendar };
+module.exports = { LABELS, loggedLength, getPhaseForDay, getUsualPeriodLength, getCurrentPhase, buildCalendar };

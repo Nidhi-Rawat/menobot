@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import CycleCalendar from '../components/CycleCalendar'
 import EmptyStateCard from '../components/EmptyStateCard'
-import MealList from '../components/MealList'
+import PeriodAdvice from '../components/PeriodAdvice'
 import { Badge, ButtonLink, Card, LoadState, Notice, Why } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { getRecommendations } from '../services/api'
@@ -31,7 +31,7 @@ function Dashboard() {
     <div className="mx-auto flex max-w-6xl flex-col gap-4">
       <h1 className="text-2xl font-semibold tracking-[-0.04em] text-slate-900 sm:text-[2rem]">Cycle Dashboard</h1>
 
-      {data.periodLengthNote ? <Notice tone="amber">{data.periodLengthNote}</Notice> : null}
+      <PeriodAdvice advice={data.periodAdvice} />
       {pcos.level === 'several' ? (
         <Notice tone="amber">
           PCOS awareness: {pcos.message} <strong>{pcos.disclaimer}</strong>{' '}
@@ -43,6 +43,7 @@ function Dashboard() {
         <Card eyebrow="Today" title={phase.isLate ? 'Period is late' : `${phase.label} phase`}>
           <p className="text-sm text-slate-600">Cycle day {phase.cycleDay}</p>
           <Why>{phase.reason}</Why>
+          <MoreLink to="/periods">Log today&apos;s flow</MoreLink>
         </Card>
 
         <Card eyebrow="Next period (estimate)" title={formatDate(prediction.date)}>
@@ -50,6 +51,7 @@ function Dashboard() {
           <p className="mt-1 text-sm text-slate-600">
             Likely between {formatShortDate(prediction.earliest)} and {formatShortDate(prediction.latest)}
           </p>
+          {prediction.roughNote ? <p className="mt-2 text-sm font-medium text-amber-800">{prediction.roughNote}</p> : null}
           <Why>{prediction.reason}</Why>
         </Card>
 
@@ -77,7 +79,7 @@ function Dashboard() {
               <p className="text-sm leading-6 text-slate-600">Log it to update your phase and prediction.</p>
               <ButtonLink to="/periods" className="mt-3">Log a period</ButtonLink>
             </Card>
-          ) : (
+) : phase.ovulationDate ? (
             <Card eyebrow="Estimate only" title="Ovulation and fertile days">
               <p className="text-sm leading-6 text-slate-700">
                 Ovulation: around {formatDate(phase.ovulationDate)}
@@ -86,7 +88,7 @@ function Dashboard() {
               </p>
               <p className="mt-2 text-sm font-medium text-rose-700">Do not use this as contraception.</p>
             </Card>
-          )}
+          ) : null}
 
           {care ? (
             <Card eyebrow="Care for you" title={care.type}>
@@ -98,10 +100,17 @@ function Dashboard() {
         </div>
       </div>
 
-      <Card eyebrow="Meals for this phase" title={`Focus: ${meals.nutrient}`}>
-        <MealList items={meals.items.slice(0, 2)} />
+      <Card eyebrow="Meals for today" title={`Focus: ${meals.nutrient}`}>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {meals.meals.map(({ type, options }) => (
+            <li key={type} className="rounded-xl bg-slate-50 p-3 text-sm">
+              <span className="block text-xs font-medium capitalize text-slate-500">{type}</span>
+              <span className="font-semibold text-slate-900">{options[0]?.name ?? 'No dish fits your food limits'}</span>
+            </li>
+          ))}
+        </ul>
         <Why>{meals.reason}</Why>
-        <MoreLink to="/meals">See all meals</MoreLink>
+        <MoreLink to="/meals">See ingredients, portions and more dishes</MoreLink>
       </Card>
     </div>
   )

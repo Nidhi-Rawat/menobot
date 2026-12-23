@@ -11,12 +11,27 @@ import MealsPage from './pages/meals'
 import PainPage from './pages/PainPage'
 import PcosPage from './pages/PcosPage'
 import PeriodsPage from './pages/PeriodsPage'
+import SetupPage from './pages/SetupPage'
+import { Button, Notice } from './components/ui'
 
 function Pages() {
-  const { user, isChecking } = useAuth()
+  const { user, isChecking, startError } = useAuth()
 
   if (isChecking) return <p role="status" className="p-8 text-center text-white">Loading MenoBot...</p>
+  // The server could not be asked who is logged in. The login still exists, so do not show the login page.
+  if (startError) {
+    return (
+      <main className="mx-auto max-w-md p-6">
+        <Notice>
+          <p>{startError}</p>
+          <p className="mt-1">You have not been logged out.</p>
+          <Button className="mt-3" onClick={() => window.location.reload()}>Try again</Button>
+        </Notice>
+      </main>
+    )
+  }
   if (!user) return <LoginPage />
+  if (!user.setupDone) return <SetupPage />
 
   return (
     <Routes>

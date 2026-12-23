@@ -9,6 +9,15 @@ module.exports = {
     maxUsualGap: 35, // NHS: irregular if the gap is more than 35 days
     recentGaps: 6, // project choice: average the last 6 gaps
   },
+  flow: {
+    // One scale everywhere. The pain score uses the same numbers.
+    levels: { 1: "none", 2: "spotting", 3: "light", 4: "medium", 5: "heavy" },
+    heavy: 5, // described to the user with the signs on the NHS heavy periods page
+    heavyDaysForAdvice: 1, // project choice: one day with an NHS heavy sign is enough to suggest a doctor
+    joinDays: 2, // project choice: bleeding within 2 days of a logged period belongs to that period
+    maxOpenDays: 14, // project choice: a period with no last day stops counting as "still going on" after this
+    startsPeriodFrom: 3, // project choice: spotting alone does not start a new period
+  },
   phase: {
     ovulationDaysBeforeNextPeriod: 14, // common estimate; NHS: around day 14 of a 28-day cycle
     ovulationPhaseMargin: 1, // project choice: show 1 day either side

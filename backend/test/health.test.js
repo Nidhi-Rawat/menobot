@@ -15,12 +15,12 @@ test("logging periods feeds prediction, phase, meals, care and calendar", async 
   }
   assert.equal((await user.call("POST", "/symptoms", SCORES)).body.pain.score, 5.2);
 
-  const data = (await user.call("GET", "/recommendations?region=europe&diet=nonveg")).body;
+  const data = (await user.call("GET", "/recommendations")).body;
   assert.equal(data.prediction.date, daysAgo(-20));
   assert.equal(data.phase.cycleDay, 11);
   assert.equal(data.phase.key, "follicular");
   assert.equal(data.meals.nutrient, "protein");
-  assert.equal(data.meals.items[0].diet, "nonveg");
+  assert.equal(data.meals.meals.length, 4);
   assert.equal(data.care.type, "Gentle poses");
   for (const part of ["prediction", "phase", "pain", "meals", "care", "pcos", "accuracy"]) {
     assert.ok(data[part].reason.length > 10, `${part} must explain itself`);

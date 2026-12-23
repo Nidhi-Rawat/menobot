@@ -49,6 +49,12 @@ test("calendar projects the next cycle, but leaves the future blank when late", 
   assert.equal(late.phase, null);
 });
 
+test("a very short cycle gives no ovulation date instead of an impossible one", () => {
+  const phase = getCurrentPhase(periods, 8, "2026-01-03");
+  assert.deepEqual([phase.ovulationDate, phase.fertileStart, phase.fertileEnd], [null, null, null]);
+  assert.match(phase.reason, /too short to estimate ovulation/);
+});
+
 test("days before the first logged period have no phase", () => {
   const [cell] = buildCalendar(periods, predictNextPeriod(["2026-01-01"], "2026-01-10"), "2026-01-10", "2025-12-31", "2025-12-31");
   assert.equal(cell.phase, null);

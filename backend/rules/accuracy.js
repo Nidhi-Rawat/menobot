@@ -1,7 +1,7 @@
 const config = require("../config/healthRules");
 const { mean, median, getGaps } = require("./cycle");
 
-const MIN_GAPS = 3;
+const { gapsNeeded } = config.predictionRange;
 
 // Three ways to guess the next gap from earlier ones. The app uses plainAverage.
 const METHODS = {
@@ -11,14 +11,15 @@ const METHODS = {
 };
 
 // Hide each past gap, predict it from the gaps before it, and measure the miss in days.
-function backtest(startDates) {
+// The three methods need 3 earlier gaps to be compared fairly.
+function backtest(startDates, minGaps = gapsNeeded, methods = METHODS) {
   const gaps = getGaps(startDates);
   const tests = [];
 
-  for (let index = MIN_GAPS; index < gaps.length; index += 1) {
+  for (let index = minGaps; index < gaps.length; index += 1) {
     const earlier = gaps.slice(Math.max(0, index - config.cycle.recentGaps), index);
     const errors = {};
-    for (const [name, predict] of Object.entries(METHODS)) {
+    for (const [name, predict] of Object.entries(methods)) {
       errors[name] = Math.abs(Math.round(predict(earlier)) - gaps[index]);
     }
     tests.push({ cycle: index + 1, actual: gaps[index], predicted: Math.round(METHODS.plainAverage(earlier)), errors });
@@ -34,17 +35,17 @@ function averageErrors(tests) {
 }
 
 function checkAccuracy(startDates) {
-  const tests = backtest(startDates);
+  // The app predicts from 1 gap onwards, so its own past predictions can be checked from the 3rd period.
+  const tests = backtest(startDates, 1, { plainAverage: METHODS.plainAverage });
 
   if (tests.length === 0) {
-    return { count: 0, reason: `Log at least ${MIN_GAPS + 2} periods and the app will test its own past predictions.` };
+    const missing = 3 - startDates.length;
+    return { count: 0, reason: `Log ${missing} more period${missing === 1 ? "" : "s"} and the app can check its first past prediction.` };
   }
 
-  const averages = averageErrors(tests);
   return {
     count: tests.length,
-    averageErrorDays: averages.plainAverage,
-    methods: averages,
+    averageErrorDays: Number(mean(tests.map((item) => item.errors.plainAverage)).toFixed(1)),
     tests: tests.map(({ cycle, actual, predicted }) => ({ cycle, actual, predicted })),
     reason: `Each of your last ${tests.length} cycle length${tests.length === 1 ? " was" : "s was"} hidden and predicted from the cycles before it. This is the average miss.`,
   };

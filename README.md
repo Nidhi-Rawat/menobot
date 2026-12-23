@@ -11,11 +11,13 @@ MenoBot gives general information. It is not medical advice, not a diagnosis, an
 ## Features
 
 - **Accounts:** register, log in, log out, delete your account and all its data.
-- **Period log:** start and end dates, a cycle calendar, and the current phase.
+- **First-time setup:** the last 3 periods on a calendar, usual length and flow, diet, avoided foods and allergies.
+- **Period log:** start and end dates, flow for each day, heaviest day, a cycle calendar, and the current phase. Suggests a doctor for long or heavy periods.
 - **Prediction:** last start date + average gap between starts, with a date range that is wider for irregular cycles.
 - **Self-check:** hides each past cycle, predicts it from earlier ones, and shows the average error in days.
 - **Pain log:** a score out of 10 (MenoBot's own score, not a medical scale), with advice and yoga videos for mild, moderate and severe pain.
-- **Meals:** ideas matched to the phase, food region and diet. No AI.
+- **Meals:** Indian dishes for breakfast, lunch, dinner and a snack, with ingredients, portion and time. Rules choose the food group, and code checks every dish against diet, avoided foods and allergies. AI can suggest extra dishes if you agree.
+- **Insights:** averages, how much cycles vary, flow and pain by day, and past prediction error, all calculated by code. AI can explain the numbers if you agree.
 - **PCOS awareness:** notes five signs worth telling a doctor about.
 - **Chat:** warning signs get a fixed "see a doctor" message before any AI is used. Other questions go to an AI model on Groq, only after you agree.
 
@@ -24,7 +26,7 @@ MenoBot gives general information. It is not medical advice, not a diagnosis, an
 ```
 React page -> src/services/api.js -> Express route -> controller -> rule -> repository -> PostgreSQL
                                                           |
-                                                          +-> Groq (chat only, after the safety check)
+                                                          +-> Groq (only with consent: chat, dish ideas, explaining numbers)
 ```
 
 | Part | Tools |
@@ -59,7 +61,7 @@ Copy `.env.example` to `.env` and fill it in:
 |---|---|
 | `PORT` | `5000` |
 | `DATABASE_URL` | A PostgreSQL connection string, for example from Neon |
-| `GROQ_API_KEY` | A Groq key. Optional: without it only the AI chat is off |
+| `GROQ_API_KEY` | A Groq key. Optional: without it the chat is off and meals use the built-in library |
 
 No hosted database yet? Run `npm run db:local` in its own terminal and use the `DATABASE_URL` it prints.
 
@@ -113,4 +115,5 @@ Numbers are the average error in days. They describe made-up data, not real peop
 - Thresholds come from public health pages but have not been reviewed by a doctor. See `docs/DECISIONS.md`.
 - The safety check looks for words in English and Hinglish. It can miss a warning sign or react to a harmless message.
 - AI answers can be wrong.
+- Food checks cover the main ingredients only, not oils, spice mixes or packaged food. Someone with an allergy must still check.
 - There is no email check at sign-up and no password reset yet.

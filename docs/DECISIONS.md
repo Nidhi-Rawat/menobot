@@ -9,6 +9,11 @@ These values are in `backend/config/healthRules.js` and `backend/config/redFlags
 | Irregular cycle | A gap under 21 or over 35 days, in the last 6 gaps | [NHS: irregular periods](https://www.nhs.uk/conditions/irregular-periods/) |
 | Default cycle length | 28 days | [NHS: periods](https://www.nhs.uk/conditions/periods/) |
 | Long period | More than 7 days: suggest a doctor | [NHS: irregular periods](https://www.nhs.uk/conditions/irregular-periods/) |
+| Heavy flow | "Heavy" is described with the signs on the NHS page: a pad every 1 to 2 hours, bleeding through to clothes, or clots over 2.5 cm. One day marked heavy in the last period shows the "see a doctor" advice (one day is our choice) | [NHS: heavy periods](https://www.nhs.uk/conditions/heavy-periods/) |
+| Get help now for bleeding | A pad soaked every hour | [ACOG: heavy menstrual bleeding](https://www.acog.org/womens-health/faqs/heavy-menstrual-bleeding) |
+| Words for spotting, light and medium | See `frontend/menobot/src/utils/options.js` | Our own wording, no medical source |
+| New period or same one | Bleeding within 2 days of a period belongs to it. Spotting alone never starts a period. A period without a last day counts as going on for at most 14 days | Our choice |
+| Which foods give iron, protein, antioxidants, calcium and magnesium | `backend/content/foods.js` | General nutrition knowledge, not checked by a dietitian |
 | Default period length | 5 days | Our choice inside the NHS range of 2 to 7 days |
 | Period late now (PCOS page) | More than 35 days since the last start, or more than your usual cycle if that is longer | Our choice, from the same NHS range |
 | Missed period in the past | A gap over 90 days (then not also counted as irregular) | Our reading of "missed your period 3 times in a row" on [NHS: missed periods](https://www.nhs.uk/conditions/missed-or-late-periods/) |
@@ -37,7 +42,19 @@ These values are in `backend/config/healthRules.js` and `backend/config/redFlags
 | Pain score, phase and prediction are never stored | They are calculated on each request, so they cannot go out of date |
 | One symptom entry per day | Saving again updates that day |
 | Age and photo removed from the profile | Nothing used them, so we do not collect them |
-| 30 AI questions per user per hour | Protects the Groq quota. Counted before the AI is called |
+| 30 AI requests per user per hour | Protects the Groq quota. Counted before the AI is called |
 | Demo account is read-only and cannot chat | Its password is public |
 | PGlite for tests and local development | A real PostgreSQL engine without installing one |
 | Old MongoDB entries were not moved | They had no owner, so they cannot be given to one user safely. They stay in the local MongoDB (confirmed by Nidhi) |
+| Accounts are in one database | An account made in the local database did not exist after the move to Neon, so its email looked new. The server now prints which database it uses |
+| Register says "You already have an account" | Easier for the user, but it reveals that an email is registered. The attempt limits slow down anyone testing many emails |
+| Setup: after "I don't remember", older periods are not asked | A skipped period in the middle would look like one very long cycle |
+| Flow scale 1 to 5: none, spotting, light, medium, heavy | One value per day, shared by the daily log and the pain score. Entries from the old slider (1 minimal, 5 severe) keep their number |
+| An unlogged day never ends a period | Only "None" on the day after bleeding, or a typed last day, does. "None" on a saved first or last day moves that date by one day |
+| A new period is not created without asking | Bleeding between periods would otherwise change the prediction |
+| Self-check starts at the 3rd period (was the 5th) | The app already predicts from one gap, so that prediction can be checked too |
+| Meals are Indian only; the food region setting is gone | Real dishes with ingredients were wanted. The unused `region` column stays, because removing it deletes data |
+| AI may only use foods from `foods.js` | Code can then check every ingredient. A dish with any unknown ingredient, or an unknown word in its name, is refused. So some good dishes are refused too |
+| AI dishes are asked for once a day | Faster and uses less of the shared limit of 30 AI requests an hour. After a failure it tries again after 10 minutes |
+| One consent for all AI uses, asked again from everyone | The old consent was only about chat |
+| An AI explanation is refused if it has a number that code did not calculate, or names an illness | AI can make mistakes. The check cannot catch every wrong sentence |

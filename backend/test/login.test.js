@@ -44,7 +44,34 @@ test("bad sign-up input and duplicate emails are refused", async () => {
   assert.equal((await register({ email: "not-an-email" })).status, 400);
   assert.equal((await register({ email: { $ne: null } })).status, 400);
   assert.equal((await register({})).status, 201);
-  assert.equal((await register({ email: "J@TEST.example" })).status, 409);
+});
+
+test("an email that is already registered is recognised with capitals and spaces, on register and login", async () => {
+  await app.createUser("kiran");
+  await query("DELETE FROM login_attempts");
+  for (const email of ["kiran@test.example", "  KIRAN@Test.Example ", "ki ran@test. example", "kiran\u00a0@test.example\u200b"]) {
+    const again = await app.createClient().call("POST", "/auth/register", { name: "K", email, password: "test-password" });
+    assert.deepEqual([again.status, again.body.code, again.body.message], [409, "EMAIL_TAKEN", "You already have an account."], email);
+  }
+  const login = await app.createClient().call("POST", "/auth/login", { email: " Kiran @TEST.example", password: "test-password" });
+  assert.equal(login.status, 200);
+  assert.equal((await query("SELECT 1 FROM users WHERE email = 'kiran@test.example'")).rowCount, 1);
+});
+
+test("registering again and again is limited too", async () => {
+  await app.createUser("lina");
+  await query("DELETE FROM login_attempts");
+  const again = () => app.createClient().call("POST", "/auth/register", { name: "L", email: "LINA@test.example", password: "test-password" });
+  for (let count = 1; count <= 5; count += 1) assert.equal((await again()).status, 409);
+  assert.equal((await again()).body.code, "TOO_MANY_ATTEMPTS");
+});
+
+test("the login cookie lasts 7 days, so a refresh or a browser restart keeps the user logged in", async () => {
+  await query("DELETE FROM login_attempts");
+  const client = app.createClient();
+  const { setCookie } = await client.call("POST", "/auth/register", { name: "M", email: "mona@test.example", password: "test-password" });
+  assert.match(setCookie, /Max-Age=604800/);
+  for (let count = 1; count <= 3; count += 1) assert.equal((await client.call("GET", "/auth/me")).body.user.email, "mona@test.example");
 });
 
 test("the demo account is read-only", async () => {

@@ -24,6 +24,8 @@ router.use(requireUser, blockDemoWrites);
 router.get("/auth/me", auth.me);
 router.put("/profile", auth.updateProfile);
 router.delete("/profile", auth.deleteAccount);
+router.post("/setup", auth.finishSetup);
+router.put("/ai-consent", auth.setAiConsent);
 
 router.get("/cycles", cycles.list);
 router.post("/cycles", cycles.create);
@@ -34,13 +36,16 @@ router.delete("/cycles/:id", cycles.remove);
 router.get("/symptoms", symptoms.list);
 router.post("/symptoms", symptoms.save);
 router.delete("/symptoms/:id", symptoms.remove);
+router.get("/flow", symptoms.listFlow);
+router.post("/flow", symptoms.saveFlow);
 
 router.get("/recommendations", recommendations.get);
+router.get("/meals", recommendations.getMeals);
+router.post("/insights/explain", recommendations.explainInsights);
 router.post("/pcos", recommendations.savePcos);
 
 router.get("/chat", chat.list);
 router.post("/chat", chat.send);
-router.put("/chat/consent", chat.setConsent);
 router.delete("/chat", chat.clear);
 
 module.exports = router;

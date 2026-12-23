@@ -23,8 +23,7 @@ function AccuracyCard({ accuracy }) {
             </table>
           </div>
           <Why>
-            {accuracy.reason} For comparison, a weighted average would miss by {accuracy.methods.weightedAverage} days and the
-            median by {accuracy.methods.median} days.
+            {accuracy.reason}
           </Why>
         </>
       ) : (

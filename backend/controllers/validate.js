@@ -6,7 +6,8 @@ const fail = (message) => {
 };
 
 function email(value) {
-  const text = clean(value).toLowerCase();
+  // Capital letters and any spaces, also ones pasted or typed in the middle, are ignored.
+  const text = clean(value).replace(/[\s\u200B-\u200D]/g, "").toLowerCase();
   if (text.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) fail("Please enter a valid email.");
   return text;
 }
@@ -46,6 +47,22 @@ function score(value, label) {
   return value;
 }
 
+function optionalInt(value, label, min, max) {
+  if (value === null || value === undefined) return null;
+  if (!Number.isInteger(value) || value < min || value > max) fail(`${label} must be a whole number from ${min} to ${max}, or empty.`);
+  return value;
+}
+
+// Food names: short, no duplicates, no empty ones.
+function foodList(value, label) {
+  if (!Array.isArray(value) || value.length > 30) fail(`${label} must be a list of up to 30 foods.`);
+  const items = value.map((item) => clean(item).toLowerCase()).filter(Boolean);
+  if (items.length !== value.length || items.some((item) => item.length > 40 || !/\p{L}/u.test(item))) {
+    fail(`${label}: each food must be a word of at most 40 characters.`);
+  }
+  return [...new Set(items)];
+}
+
 function option(value, label, options) {
   if (!options.includes(value)) fail(`${label} must be one of: ${options.join(", ")}.`);
   return value;
@@ -61,4 +78,4 @@ function uuid(value) {
   return value;
 }
 
-module.exports = { fail, email, text, newPassword, password, pastDate, score, option, bool, uuid };
+module.exports = { fail, email, text, newPassword, password, pastDate, score, option, optionalInt, foodList, bool, uuid };

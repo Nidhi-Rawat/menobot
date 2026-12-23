@@ -23,4 +23,7 @@ function calculatePain({ cramps, mood, fatigue, flow }) {
   };
 }
 
-module.exports = { calculatePain, getPainCategory, PAIN_SCORE_NOTE };
+// A day can also hold only the flow, without pain scores.
+const hasPain = (day) => day.cramps !== null;
+
+module.exports = { calculatePain, hasPain, getPainCategory, PAIN_SCORE_NOTE };

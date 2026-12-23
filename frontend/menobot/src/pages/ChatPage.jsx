@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/context'
+import AiConsent from '../components/AiConsent'
 import { Button, Card, LoadState, Notice, PageHeader } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
-import { clearChat, getChat, sendMessage, setChatConsent } from '../services/api'
+import { clearChat, getChat, sendMessage } from '../services/api'
 
 const QUICK_QUESTIONS = ['What can help with mild cramps?', 'What should I eat during this phase?', 'When is my next period?']
 
@@ -67,16 +68,9 @@ function ChatPage() {
 
       <LoadState isLoading={isLoading} error={loadError} onRetry={reload} />
 
-      {data && !data.consent && !user.isDemo ? (
-        <Card title="Before you start">
-          <p className="text-sm leading-6 text-slate-700">
-            Your question, your recent chat messages, and only the health facts the question needs (such as your phase or pain
-            score) are sent to Groq, an outside AI provider. Your name and email are not sent. Your chat is saved in your
-            MenoBot account, and you can delete it any time.
-          </p>
-          <p className="mt-2 text-sm leading-6 text-slate-700">Urgent warning signs are answered by MenoBot itself, without AI.</p>
-          <Button className="mt-4" onClick={() => run(() => setChatConsent(true))}>I agree, start chatting</Button>
-        </Card>
+      {data && !user.aiConsent ? <AiConsent onChange={() => setError('')} /> : null}
+      {data && !user.aiConsent && !user.isDemo ? (
+        <p className="text-sm text-slate-600">Urgent warning signs are answered by MenoBot itself, without AI.</p>
       ) : null}
 
       {data ? (
@@ -128,11 +122,7 @@ function ChatPage() {
                     Delete chat history
                   </button>
                 ) : null}
-                {data.consent ? (
-                  <button type="button" className="font-medium text-slate-600 hover:underline" onClick={() => run(() => setChatConsent(false))}>
-                    Stop sharing with AI
-                  </button>
-                ) : null}
+                {user.aiConsent ? <AiConsent /> : null}
               </div>
             </>
           )}

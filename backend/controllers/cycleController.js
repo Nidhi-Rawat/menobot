@@ -4,10 +4,12 @@ const { AppError } = require("../middleware/errors");
 const { addDays } = require("../rules/dates");
 const { predictNextPeriod } = require("../rules/cycle");
 const { buildCalendar } = require("../rules/phase");
+const { fillEndDates } = require("../rules/flow");
+const { listDays } = require("../repositories/symptomRepository");
 
-function readPeriod(req) {
-  const startDate = validate.pastDate(req.body?.startDate, "Start date", req.today);
-  const endDate = req.body?.endDate ? validate.pastDate(req.body.endDate, "End date", req.today) : null;
+function readPeriod(body, today) {
+  const startDate = validate.pastDate(body?.startDate, "Start date", today);
+  const endDate = body?.endDate ? validate.pastDate(body.endDate, "End date", today) : null;
   if (endDate && endDate < startDate) validate.fail("End date cannot be before the start date.");
   return { startDate, endDate };
 }
@@ -22,7 +24,7 @@ function checkOverlap(periods, { startDate, endDate }) {
 const list = async (req, res) => res.json(await cycles.listPeriods(req.user.id));
 
 async function create(req, res) {
-  const period = readPeriod(req);
+  const period = readPeriod(req.body, req.today);
   const saved = await cycles.withPeriodLock(req.user.id, async (run) => {
     checkOverlap(await cycles.listPeriods(req.user.id, run), period);
     return cycles.createPeriod(req.user.id, period.startDate, period.endDate, run);
@@ -33,7 +35,7 @@ async function create(req, res) {
 
 async function update(req, res) {
   const id = validate.uuid(req.params.id);
-  const period = readPeriod(req);
+  const period = readPeriod(req.body, req.today);
   const saved = await cycles.withPeriodLock(req.user.id, async (run) => {
     const others = (await cycles.listPeriods(req.user.id, run)).filter((item) => item.id !== id);
     checkOverlap(others, period);
@@ -52,7 +54,8 @@ async function calendar(req, res) {
   const month = String(req.query.month || "");
   if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) validate.fail("Month must look like 2026-01.");
 
-  const periods = (await cycles.listPeriods(req.user.id)).filter((period) => period.startDate <= req.today);
+  const [logged, days] = await Promise.all([cycles.listPeriods(req.user.id), listDays(req.user.id)]);
+  const periods = fillEndDates(logged.filter((period) => period.startDate <= req.today), days, req.today);
   if (periods.length === 0) return res.json({ days: [] });
 
   // Whole weeks, Sunday to Saturday, that cover the month.
@@ -63,8 +66,8 @@ async function calendar(req, res) {
   const prediction = predictNextPeriod(periods.map((p) => p.startDate), req.today, req.user.typicalCycleLength);
 
   return res.json({
-    days: buildCalendar(periods, prediction, req.today, addDays(first, -weekday(first)), addDays(last, 6 - weekday(last))),
+    days: buildCalendar(periods, prediction, req.today, addDays(first, -weekday(first)), addDays(last, 6 - weekday(last)), req.user.typicalPeriodLength),
   });
 }
 
-module.exports = { list, create, update, remove, calendar };
+module.exports = { readPeriod, checkOverlap, list, create, update, remove, calendar };

@@ -74,6 +74,7 @@ function predictNextPeriod(startDates, today, typicalLength = null) {
   const margin = getMargin(cycle.gaps);
   const date = addDays(lastStart, cycle.length);
   const daysUntil = daysBetween(today, date);
+  const missing = config.predictionRange.gapsNeeded - cycle.gaps.length;
 
   return {
     date,
@@ -84,6 +85,10 @@ function predictNextPeriod(startDates, today, typicalLength = null) {
     daysLate: Math.max(0, -daysUntil),
     cycleLength: cycle.length,
     source: cycle.source,
+    roughNote:
+      missing > 0
+        ? `This is a rough estimate: it uses ${cycle.gaps.length === 0 ? "no cycle of your own yet" : `only ${cycle.gaps.length} of your cycles`}. Log ${missing} more period${missing === 1 ? "" : "s"} for a better one.`
+        : null,
     reason: `${cycle.reason} Last period started ${lastStart}, so ${lastStart} + ${cycle.length} days = ${date}. ${margin.reason}`,
   };
 }

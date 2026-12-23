@@ -10,7 +10,7 @@ This compares the main claims of the project report with the app. The report fil
 | Register, login, private data | `backend/services/authService.js`, tested in `test/privacy.test.js` |
 | Period start and end dates | Periods page |
 | Prediction by plain average | `backend/rules/cycle.js` |
-| Meals from phase-to-diet rules | `backend/rules/meals.js` |
+| Meals from phase-to-diet rules | `backend/rules/meals.js`. AI may add dishes inside the group that the rules choose |
 | Yoga suggestions with videos | `backend/content/yoga.js` |
 | PCOS awareness alert | `backend/rules/pcos.js` |
 | Chatbot refers risky questions to a doctor | `backend/rules/redFlags.js` |

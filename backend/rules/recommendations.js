@@ -1,33 +1,26 @@
 const { getCycleLength, predictNextPeriod } = require("./cycle");
 const { getCurrentPhase } = require("./phase");
-const { calculatePain } = require("./pain");
+const { calculatePain, hasPain } = require("./pain");
 const { assessPcos } = require("./pcos");
-const { checkAccuracy } = require("./accuracy");
-const config = require("../config/healthRules");
-const { daysBetween } = require("./dates");
-const suggestMeals = require("./meals");
+const { fillEndDates, getPeriodAdvice } = require("./flow");
+const { suggestMeals, getPlanKey } = require("./meals");
+const buildStats = require("./stats");
 const suggestCare = require("./care");
 const generateInsights = require("./insights");
 
-function getPeriodLengthNote(periods) {
-  const last = periods.at(-1);
-  if (!last?.endDate) return null;
-  const days = daysBetween(last.startDate, last.endDate) + 1;
-  return days > config.cycle.maxUsualPeriodLength
-    ? `Your last period lasted ${days} days. The NHS suggests seeing a doctor when periods last more than ${config.cycle.maxUsualPeriodLength} days.`
-    : null;
-}
-
 // Joins every rule into the one answer the dashboard needs. Still a pure function.
-function buildRecommendations({ periods, symptoms, pcosAnswers, profile, today }) {
+function buildRecommendations({ periods, days, pcosAnswers, savedIdeas, profile, today }) {
   // Someone who crosses a time zone could have an entry dated "tomorrow". Ignore it until then.
-  const pastPeriods = periods.filter((period) => period.startDate <= today);
-  const pastSymptoms = symptoms.filter((entry) => entry.logDate <= today);
+  const pastDays = days.filter((entry) => entry.logDate <= today);
+  const pastPeriods = fillEndDates(periods.filter((period) => period.startDate <= today), pastDays, today);
+  const painDays = pastDays.filter(hasPain);
   const startDates = pastPeriods.map((period) => period.startDate);
   const cycle = startDates.length ? getCycleLength(startDates, profile.typicalCycleLength) : null;
-  const phase = cycle ? getCurrentPhase(pastPeriods, cycle.length, today) : null;
-  const latest = pastSymptoms.at(-1);
+  const phase = cycle ? getCurrentPhase(pastPeriods, cycle.length, today, profile.typicalPeriodLength) : null;
+  const latest = painDays.at(-1);
   const pain = latest ? { ...calculatePain(latest), logDate: latest.logDate } : null;
+  const aiDishes = phase && savedIdeas?.planKey === getPlanKey(phase, profile, today) ? savedIdeas.dishes : [];
+  const stats = buildStats({ periods: pastPeriods, days: pastDays, painDays, today });
 
   return {
     today,
@@ -35,14 +28,15 @@ function buildRecommendations({ periods, symptoms, pcosAnswers, profile, today }
     cycle,
     phase,
     prediction: predictNextPeriod(startDates, today, profile.typicalCycleLength),
-    periodLengthNote: getPeriodLengthNote(pastPeriods),
+    periodAdvice: getPeriodAdvice(pastPeriods, pastDays, today, profile),
     symptoms: latest || null,
     pain,
-    meals: phase ? suggestMeals(phase.key, profile.region, profile.diet) : null,
+    meals: phase ? suggestMeals({ phase, profile, today, aiDishes }) : null,
     care: pain ? suggestCare(pain) : null,
     pcos: assessPcos(startDates, pcosAnswers, today, cycle?.length),
-    accuracy: checkAccuracy(startDates),
-    insights: generateInsights(pastSymptoms, pastPeriods),
+    accuracy: stats.accuracy,
+    stats,
+    insights: generateInsights(painDays, pastPeriods),
   };
 }
 

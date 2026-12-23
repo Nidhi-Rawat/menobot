@@ -6,23 +6,33 @@ import { Button, Field, Notice } from '../components/ui'
 const DEMO = { email: 'demo@menobot.example', password: 'demo-menobot' }
 
 function LoginPage() {
-  const { login, register, startError } = useAuth()
+  const { login, register } = useAuth()
   const [isNew, setIsNew] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState('')
+  const [isTaken, setIsTaken] = useState(false)
 
   const handleChange = ({ target }) => setForm((current) => ({ ...current, [target.name]: target.value }))
 
   async function run(action) {
     setIsBusy(true)
     setError('')
+    setIsTaken(false)
     try {
       await action()
     } catch (actionError) {
-      setError(actionError.message)
+      if (actionError.code === 'EMAIL_TAKEN') setIsTaken(true)
+      else setError(actionError.message)
       setIsBusy(false)
     }
+  }
+
+  // Keeps the email. The password box is emptied, because it was meant for a new account.
+  function goToLogin() {
+    setIsNew(false)
+    setIsTaken(false)
+    setForm((current) => ({ ...current, email: current.email.replace(/\s/g, '').toLowerCase(), password: '' }))
   }
 
   function handleSubmit(event) {
@@ -41,17 +51,21 @@ function LoginPage() {
           {isNew ? (
             <Field label="Name" name="name" autoComplete="name" value={form.name} onChange={handleChange} required maxLength={60} />
           ) : null}
-          <Field label="Email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} required />
+          {/* Not type="email": the browser would refuse an email with a space before the server can clean it. */}
+          <Field
+            label="Email" name="email" type="text" inputMode="email" autoCapitalize="none" spellCheck="false" autoComplete="email"
+            value={form.email} onChange={handleChange} required
+          />
           <Field
             label="Password" name="password" type="password" value={form.password} onChange={handleChange} required
             autoComplete={isNew ? 'new-password' : 'current-password'} minLength={isNew ? 8 : undefined}
             hint={isNew ? 'At least 8 characters.' : undefined}
           />
           {error ? <Notice>{error}</Notice> : null}
-          {startError && !error ? (
+          {isTaken ? (
             <Notice>
-              <p>{startError}</p>
-              <Button variant="secondary" className="mt-3" onClick={() => window.location.reload()}>Try again</Button>
+              <p>You already have an account.</p>
+              <Button className="mt-3" onClick={goToLogin}>Log in</Button>
             </Notice>
           ) : null}
           <Button type="submit" className="w-full" disabled={isBusy}>
@@ -60,7 +74,7 @@ function LoginPage() {
         </form>
 
         <div className="mt-4 grid gap-3">
-          <Button variant="secondary" onClick={() => { setIsNew(!isNew); setError('') }}>
+          <Button variant="secondary" onClick={() => { setIsNew(!isNew); setError(''); setIsTaken(false) }}>
             {isNew ? 'I already have an account' : 'Create a new account'}
           </Button>
           <Button variant="secondary" disabled={isBusy} onClick={() => run(() => login(DEMO))}>

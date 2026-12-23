@@ -1,107 +1,70 @@
-// The nutrient for each phase comes from the project report. Each row: [diet, name, why].
-const REGIONS = ["india", "us", "europe"];
-const DIETS = ["veg", "nonveg"];
-
+// The nutrient for each phase comes from the project report.
 const PHASES = {
-  menstrual: { nutrient: "iron", why: "You lose some iron with menstrual blood, so this phase focuses on iron-rich food." },
-  follicular: { nutrient: "protein", why: "This phase focuses on protein-rich food." },
-  ovulation: { nutrient: "antioxidants", why: "This phase focuses on colourful fruit and vegetables with antioxidants." },
-  luteal: { nutrient: "calcium and magnesium", why: "This phase focuses on food with calcium and magnesium." },
+  menstrual: { nutrient: "iron", why: "You lose some iron with menstrual blood" },
+  follicular: { nutrient: "protein", why: "This phase focuses on protein" },
+  ovulation: { nutrient: "antioxidants", why: "This phase focuses on colourful food with antioxidants" },
+  luteal: { nutrient: "calcium and magnesium", why: "This phase focuses on calcium and magnesium" },
 };
 
-const MEALS = {
-  menstrual: {
-    india: [
-      ["veg", "Palak dal with lemon and roti", "Spinach and lentils have iron; lemon's vitamin C helps you absorb it."],
-      ["veg", "Rajma with rice and tomato salad", "Kidney beans have iron, and tomato adds vitamin C."],
-      ["veg", "Chana and beetroot chaat", "Chickpeas add iron and protein."],
-      ["nonveg", "Mutton curry with roti", "Red meat has iron that the body absorbs easily."],
-      ["nonveg", "Egg and spinach bhurji", "Eggs and spinach both add some iron."],
-    ],
-    us: [
-      ["veg", "Black bean chili with peppers", "Beans have iron, and peppers add vitamin C."],
-      ["veg", "Lentil soup with spinach", "Lentils and spinach both have iron."],
-      ["veg", "Fortified oatmeal with strawberries", "Fortified oats add iron; berries add vitamin C."],
-      ["nonveg", "Lean beef and broccoli bowl", "Beef has easily absorbed iron; broccoli adds vitamin C."],
-      ["nonveg", "Turkey and bean burrito bowl", "Turkey and beans both add iron."],
-    ],
-    europe: [
-      ["veg", "Lentil and roasted pepper salad", "Lentils have iron, and peppers add vitamin C."],
-      ["veg", "Chickpea and spinach stew", "Chickpeas and spinach both have iron."],
-      ["veg", "White bean soup with kale", "Beans and kale both add iron."],
-      ["nonveg", "Beef and vegetable stew", "Beef has easily absorbed iron."],
-      ["nonveg", "Mussels in tomato sauce with bread", "Mussels are rich in iron, and tomato adds vitamin C."],
-    ],
-  },
-  follicular: {
-    india: [
-      ["veg", "Paneer bhurji with roti", "Paneer is a good source of protein."],
-      ["veg", "Moong dal chilla with curd", "Lentils and curd both add protein."],
-      ["veg", "Soya chunk curry with rice", "Soya is high in protein."],
-      ["nonveg", "Grilled chicken tikka with salad", "Chicken is a lean source of protein."],
-      ["nonveg", "Fish curry with rice", "Fish is high in protein."],
-    ],
-    us: [
-      ["veg", "Tofu and vegetable stir-fry", "Tofu is a good source of protein."],
-      ["veg", "Greek yogurt with nuts and fruit", "Greek yogurt is high in protein."],
-      ["veg", "Quinoa and black bean bowl", "Quinoa and beans both add protein."],
-      ["nonveg", "Grilled chicken wrap", "Chicken is a lean source of protein."],
-      ["nonveg", "Scrambled eggs on whole wheat toast", "Eggs are a good source of protein."],
-    ],
-    europe: [
-      ["veg", "Cottage cheese and tomato on rye", "Cottage cheese is high in protein."],
-      ["veg", "Chickpea and feta salad", "Chickpeas and feta both add protein."],
-      ["veg", "Green pea and mint soup with yogurt", "Peas and yogurt both add protein."],
-      ["nonveg", "Baked salmon with potatoes", "Salmon is high in protein."],
-      ["nonveg", "Chicken and vegetable tray bake", "Chicken is a lean source of protein."],
-    ],
-  },
-  ovulation: {
-    india: [
-      ["veg", "Mixed vegetable sabzi with roti", "Colourful vegetables contain a mix of antioxidants."],
-      ["veg", "Guava, papaya and pomegranate bowl", "These fruits contain vitamin C, an antioxidant."],
-      ["veg", "Carrot and tomato soup", "Carrots and tomatoes contain carotenoids, a type of antioxidant."],
-      ["nonveg", "Chicken stir-fry with capsicum", "Capsicum adds vitamin C, an antioxidant."],
-      ["nonveg", "Fish with tomato and coriander", "Tomato contains lycopene, an antioxidant."],
-    ],
-    us: [
-      ["veg", "Berry and spinach smoothie", "Berries contain antioxidants called polyphenols."],
-      ["veg", "Rainbow salad with walnuts", "Different colours bring different antioxidants."],
-      ["veg", "Roasted sweet potato and kale bowl", "Sweet potato contains beta-carotene, an antioxidant."],
-      ["nonveg", "Salmon with roasted peppers", "Peppers add vitamin C, an antioxidant."],
-      ["nonveg", "Chicken salad with blueberries", "Blueberries contain antioxidants called polyphenols."],
-    ],
-    europe: [
-      ["veg", "Ratatouille with whole grain bread", "Tomato, pepper and aubergine contain antioxidants."],
-      ["veg", "Red cabbage and apple salad", "Red cabbage contains antioxidants called anthocyanins."],
-      ["veg", "Muesli with mixed berries", "Berries contain antioxidants called polyphenols."],
-      ["nonveg", "Grilled fish with tomato salad", "Tomato contains lycopene, an antioxidant."],
-      ["nonveg", "Chicken with roasted vegetables", "Colourful vegetables contain a mix of antioxidants."],
-    ],
-  },
-  luteal: {
-    india: [
-      ["veg", "Ragi dosa with sesame chutney", "Ragi and sesame both have calcium and magnesium."],
-      ["veg", "Curd rice with pumpkin seeds", "Curd has calcium, and pumpkin seeds have magnesium."],
-      ["veg", "Palak paneer with roti", "Paneer has calcium, and spinach has magnesium."],
-      ["nonveg", "Small fish fry with dal and rice", "Small fish eaten with bones have calcium; dal has magnesium."],
-      ["nonveg", "Chicken with palak and curd", "Curd has calcium, and spinach has magnesium."],
-    ],
-    us: [
-      ["veg", "Yogurt with almonds and banana", "Yogurt has calcium, and almonds have magnesium."],
-      ["veg", "Black bean and cheese quesadilla", "Cheese has calcium, and black beans have magnesium."],
-      ["veg", "Tofu and leafy greens bowl", "Calcium-set tofu has calcium, and greens have magnesium."],
-      ["nonveg", "Canned salmon salad with greens", "Canned salmon with bones has calcium; greens have magnesium."],
-      ["nonveg", "Turkey and Swiss sandwich on whole wheat", "Swiss cheese has calcium, and whole wheat has magnesium."],
-    ],
-    europe: [
-      ["veg", "Wholegrain pasta with spinach and ricotta", "Ricotta has calcium, and spinach has magnesium."],
-      ["veg", "Porridge with milk and pumpkin seeds", "Milk has calcium, and oats and seeds have magnesium."],
-      ["veg", "Bean and cheese bake", "Cheese has calcium, and beans have magnesium."],
-      ["nonveg", "Sardines on wholegrain toast", "Sardines with bones have calcium; whole grains have magnesium."],
-      ["nonveg", "Chicken and yogurt flatbread with greens", "Yogurt has calcium, and greens have magnesium."],
-    ],
-  },
-};
+const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"];
 
-module.exports = { REGIONS, DIETS, PHASES, MEALS };
+// [when it is eaten, name, main ingredients from foods.js, rough portion, cooking time in minutes]
+const main = ["lunch", "dinner"];
+const LIBRARY = [
+  // Breakfast
+  [["breakfast"], "Moong dal chilla with mint chutney", ["moong dal", "onion", "coriander", "mint", "lemon"], "2 medium chillas and 2 spoons of chutney", 20],
+  [["breakfast"], "Besan chilla with tomato", ["besan", "tomato", "onion", "coriander"], "2 medium chillas", 15],
+  [["breakfast"], "Poha with peas and lemon", ["poha", "green peas", "onion", "curry leaves", "lemon"], "1 bowl (about 200 g)", 15],
+  [["breakfast"], "Kanda poha with peanuts", ["poha", "peanuts", "onion", "curry leaves", "lemon"], "1 bowl (about 200 g)", 15],
+  [["breakfast"], "Idli with sambar", ["rice", "urad dal", "toor dal", "carrot", "tomato"], "3 idlis and 1 katori sambar", 25],
+  [["breakfast"], "Ragi dosa with coconut chutney", ["ragi", "rice", "urad dal", "coconut", "curry leaves"], "2 dosas and 2 spoons of chutney", 20],
+  [["breakfast"], "Vegetable dalia", ["broken wheat", "carrot", "green peas", "tomato"], "1 bowl (about 250 g)", 25],
+  [["breakfast"], "Vegetable upma", ["semolina", "carrot", "green peas", "curry leaves"], "1 bowl (about 200 g)", 20],
+  [["breakfast"], "Methi thepla with curd", ["whole wheat flour", "methi leaves", "curd"], "2 theplas and 1 small katori curd", 25],
+  [["breakfast"], "Palak paratha with curd", ["whole wheat flour", "spinach", "curd"], "2 small parathas and 1 small katori curd", 25],
+  [["breakfast"], "Paneer bhurji with roti", ["paneer", "tomato", "onion", "whole wheat flour"], "1 katori bhurji and 2 rotis", 20],
+  [["breakfast"], "Egg bhurji with roti", ["egg", "tomato", "onion", "whole wheat flour"], "2 eggs and 2 rotis", 15],
+  [["breakfast"], "Masala omelette with tomato", ["egg", "tomato", "onion", "coriander"], "2 eggs", 10],
+  [["breakfast"], "Papaya and pomegranate bowl with pumpkin seeds", ["papaya", "pomegranate", "pumpkin seeds"], "1 bowl (about 200 g)", 5],
+
+  // Lunch and dinner
+  [main, "Rajma chawal with tomato salad", ["kidney beans", "rice", "tomato", "onion"], "1 katori rajma and 1 katori rice", 45],
+  [main, "Dal palak with rice", ["toor dal", "spinach", "tomato", "rice", "lemon"], "1 katori dal and 1 katori rice", 30],
+  [main, "Chana masala with jowar bhakri", ["chickpeas", "tomato", "onion", "jowar"], "1 katori chana and 2 bhakris", 40],
+  [main, "Moong dal khichdi with carrot and peas", ["moong dal", "rice", "carrot", "green peas"], "1 large bowl (about 300 g)", 30],
+  [main, "Bajra khichdi with vegetables", ["bajra", "moong dal", "carrot", "green peas"], "1 large bowl (about 300 g)", 40],
+  [main, "Soya chunk curry with roti", ["soya chunks", "tomato", "onion", "whole wheat flour"], "1 katori curry and 2 rotis", 30],
+  [main, "Tofu bhurji with roti", ["tofu", "capsicum", "tomato", "whole wheat flour"], "1 katori bhurji and 2 rotis", 20],
+  [main, "Lauki chana dal with rice", ["bottle gourd", "chickpeas", "tomato", "rice"], "1 katori dal and 1 katori rice", 35],
+  [main, "Bhindi sabzi with dal and rice", ["okra", "toor dal", "rice", "tomato"], "1 katori sabzi, 1 katori dal, 1 katori rice", 35],
+  [main, "Kaddu sabzi with bajra bhakri", ["pumpkin", "tomato", "bajra"], "1 katori sabzi and 2 bhakris", 30],
+  [main, "Gajar matar sabzi with jowar bhakri", ["carrot", "green peas", "jowar"], "1 katori sabzi and 2 bhakris", 30],
+  [main, "Drumstick leaf dal with rice", ["drumstick leaves", "toor dal", "rice"], "1 katori dal and 1 katori rice", 30],
+  [main, "Palak paneer with roti", ["spinach", "paneer", "onion", "whole wheat flour"], "1 katori sabzi and 2 rotis", 30],
+  [main, "Kadhi with rice", ["curd", "besan", "rice", "curry leaves"], "1 katori kadhi and 1 katori rice", 30],
+  [main, "Capsicum paneer sabzi with roti", ["capsicum", "paneer", "tomato", "whole wheat flour"], "1 katori sabzi and 2 rotis", 25],
+  [main, "Egg curry with rice", ["egg", "tomato", "onion", "rice"], "2 eggs with gravy and 1 katori rice", 30],
+  [main, "Egg and spinach curry with roti", ["egg", "spinach", "tomato", "whole wheat flour"], "2 eggs with gravy and 2 rotis", 30],
+  [main, "Chicken curry with rice", ["chicken", "tomato", "onion", "rice"], "1 katori curry (about 120 g chicken) and 1 katori rice", 40],
+  [main, "Chicken and capsicum sabzi with roti", ["chicken", "capsicum", "onion", "whole wheat flour"], "1 katori sabzi and 2 rotis", 30],
+  [main, "Fish curry with rice", ["fish", "tomato", "coconut", "rice"], "1 medium piece and 1 katori rice", 30],
+  [main, "Small fish fry with dal and rice", ["small fish with bones", "toor dal", "rice", "lemon"], "3 to 4 small fish, 1 katori dal, 1 katori rice", 35],
+  [main, "Mutton curry with roti", ["mutton", "tomato", "onion", "whole wheat flour"], "1 katori curry (about 100 g mutton) and 2 rotis", 60],
+
+  // Snacks
+  [["snack"], "Chana chaat", ["chickpeas", "tomato", "onion", "lemon", "coriander"], "1 katori", 10],
+  [["snack"], "Moong sprout salad with lemon", ["moong sprouts", "tomato", "cucumber", "lemon"], "1 bowl (about 150 g)", 10],
+  [["snack"], "Beetroot and sesame tikki", ["beetroot", "potato", "sesame seeds"], "2 small tikkis", 25],
+  [["snack"], "Roasted makhana", ["makhana"], "1 bowl (about 25 g)", 8],
+  [["snack"], "Roasted peanuts with jaggery", ["peanuts", "jaggery"], "1 small handful of peanuts and 1 small piece of jaggery", 5],
+  [["snack"], "Guava with lemon and black salt", ["guava", "lemon"], "1 medium guava", 5],
+  [["snack"], "Shakarkandi chaat", ["sweet potato", "lemon", "coriander"], "1 medium sweet potato", 25],
+  [["snack"], "Til and jaggery laddoo", ["sesame seeds", "jaggery"], "1 to 2 small laddoos", 20],
+  [["snack"], "Ragi porridge with banana", ["ragi", "banana", "jaggery"], "1 small bowl", 12],
+  [["snack"], "Pumpkin seeds and dates", ["pumpkin seeds", "dates"], "2 spoons of seeds and 2 dates", 2],
+  [["snack"], "Masala chaas", ["curd", "mint", "coriander"], "1 glass (200 ml)", 5],
+  [["snack"], "Fruit bowl with curd", ["curd", "pomegranate", "papaya"], "1 bowl (about 200 g)", 5],
+  [["snack"], "Boiled egg chaat", ["egg", "tomato", "onion", "lemon"], "2 eggs", 12],
+].map(([meals, name, ingredients, portion, minutes]) => ({ meals, name, ingredients, portion, minutes }));
+
+module.exports = { PHASES, MEAL_TYPES, LIBRARY };

@@ -1,15 +1,26 @@
 const { query } = require("../config/db");
 
 const COLUMNS = 'id, log_date AS "logDate", cramps, mood, fatigue, flow';
-const HISTORY_LIMIT = 180;
+const HISTORY_LIMIT = 400; // days, a bit more than a year
 
-// The newest entries, returned oldest first.
-async function listSymptoms(userId) {
-  const { rows } = await query(
+// Every logged day, newest ones kept, returned oldest first. A day with only flow has no pain scores.
+async function listDays(userId, run = query) {
+  const { rows } = await run(
     `SELECT ${COLUMNS} FROM symptom_logs WHERE user_id = $1 ORDER BY log_date DESC LIMIT ${HISTORY_LIMIT}`,
     [userId]
   );
   return rows.reverse();
+}
+
+// Only the flow of that day. Pain scores saved earlier stay as they are.
+async function saveFlow(userId, logDate, flow) {
+  const { rows } = await query(
+    `INSERT INTO symptom_logs (user_id, log_date, flow) VALUES ($1, $2, $3)
+     ON CONFLICT (user_id, log_date) DO UPDATE SET flow = $3, updated_at = now()
+     RETURNING ${COLUMNS}`,
+    [userId, logDate, flow]
+  );
+  return rows[0];
 }
 
 // One entry per day: saving the same day again updates it.
@@ -29,4 +40,4 @@ async function deleteSymptoms(userId, id) {
   return rowCount > 0;
 }
 
-module.exports = { listSymptoms, saveSymptoms, deleteSymptoms };
+module.exports = { listDays, saveFlow, saveSymptoms, deleteSymptoms };

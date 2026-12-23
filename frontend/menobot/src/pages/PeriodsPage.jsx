@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import AccuracyCard from '../components/AccuracyCard'
+import FlowLog from '../components/FlowLog'
+import PeriodAdvice from '../components/PeriodAdvice'
 import { Button, Card, Field, LoadState, Notice, PageHeader, Why } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
-import { addPeriod, deletePeriod, getPeriods, getRecommendations, updatePeriod } from '../services/api'
+import { addPeriod, deletePeriod, getFlow, getPeriods, getRecommendations, updatePeriod } from '../services/api'
 import { formatDate, getToday } from '../utils/date'
 
 const EMPTY_FORM = { id: null, startDate: '', endDate: '' }
@@ -10,12 +12,19 @@ const EMPTY_FORM = { id: null, startDate: '', endDate: '' }
 function PeriodsPage() {
   const periods = useLoad(getPeriods)
   const results = useLoad(getRecommendations)
+  const flow = useLoad(getFlow)
   const [form, setForm] = useState(EMPTY_FORM)
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
   const handleChange = ({ target }) => setForm((current) => ({ ...current, [target.name]: target.value }))
+
+  function reloadAll() {
+    periods.reload()
+    results.reload()
+    flow.reload()
+  }
 
   async function run(action, doneMessage) {
     setIsBusy(true)
@@ -25,8 +34,7 @@ function PeriodsPage() {
       await action()
       setForm(EMPTY_FORM)
       setMessage(doneMessage)
-      periods.reload()
-      results.reload()
+      reloadAll()
     } catch (actionError) {
       setError(actionError.message)
     } finally {
@@ -47,7 +55,7 @@ function PeriodsPage() {
   }
 
   const prediction = results.data?.prediction
-  const loadError = periods.error || results.error
+  const loadError = periods.error || results.error || flow.error
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-4">
@@ -61,7 +69,7 @@ function PeriodsPage() {
             <Field label="First day" type="date" name="startDate" value={form.startDate} onChange={handleChange} max={getToday()} required />
             <Field
               label="Last day (optional)" type="date" name="endDate" value={form.endDate} onChange={handleChange}
-              min={form.startDate} max={getToday()} hint="Leave empty if it is still going on."
+              min={form.startDate} max={getToday()} hint="Leave empty if it is still going on or you do not remember."
             />
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -73,7 +81,9 @@ function PeriodsPage() {
 
       {error ? <Notice>{error}</Notice> : null}
       {message ? <Notice tone="green">{message}</Notice> : null}
-      <LoadState isLoading={periods.isLoading} error={loadError} onRetry={() => { periods.reload(); results.reload() }} />
+      <LoadState isLoading={periods.isLoading} error={loadError} onRetry={reloadAll} />
+      {results.data ? <PeriodAdvice advice={results.data.periodAdvice} /> : null}
+      {flow.data ? <FlowLog data={flow.data} onSaved={reloadAll} /> : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {prediction ? (
@@ -81,6 +91,7 @@ function PeriodsPage() {
             <p className="text-sm leading-6 text-slate-600">
               Likely between {formatDate(prediction.earliest)} and {formatDate(prediction.latest)}.
             </p>
+            {prediction.roughNote ? <p className="mt-2 text-sm font-medium text-amber-800">{prediction.roughNote}</p> : null}
             <Why>{prediction.reason}</Why>
           </Card>
         ) : null}
@@ -94,7 +105,7 @@ function PeriodsPage() {
             {[...periods.data].reverse().map((period) => (
               <li key={period.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span className="text-sm text-slate-800">
-                  {formatDate(period.startDate)} to {period.endDate ? formatDate(period.endDate) : 'not ended yet'}
+                  {formatDate(period.startDate)}{period.endDate ? ` to ${formatDate(period.endDate)}` : ', last day not added'}
                 </span>
                 <span className="flex gap-2">
                   <Button
