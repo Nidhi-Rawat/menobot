@@ -31,6 +31,7 @@ function CarePage() {
           <Card eyebrow={`Based on ${formatDate(data.pain.logDate)}`} title={data.care.type} badge={<Badge tone="sky">Pain {data.pain.score}/10</Badge>}>
             <p className="mb-4 text-sm leading-6 text-slate-700">{data.care.advice}</p>
             <VideoList videos={data.care.videos} />
+            <p className="mt-3 text-xs text-slate-500">Pain score: {data.pain.note}</p>
             <Why>{data.care.reason}</Why>
           </Card>
         </>

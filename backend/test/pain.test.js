@@ -11,6 +11,10 @@ test("pain score covers its full range", () => {
   assert.equal(calculatePain({ cramps: 5, mood: 5, fatigue: 5, flow: 5 }).score, 10);
 });
 
+test("every pain score says it is not a medical scale", () => {
+  assert.equal(calculatePain({ cramps: 3, mood: 3, fatigue: 3, flow: 3 }).note, "MenoBot's own score, not a medical scale");
+});
+
 test("pain categories just below and exactly at each threshold", () => {
   assert.equal(getPainCategory(3.9), "mild");
   assert.equal(getPainCategory(4), "moderate");

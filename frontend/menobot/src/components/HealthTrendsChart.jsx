@@ -67,7 +67,7 @@ function HealthTrendsChart({ history = [] }) {
             </span>
           </div>
 
-          <p className="mb-3 text-sm text-slate-600">Scale 0 to 10. Higher is worse for both lines. Last {chartData.length} entries.</p>
+          <p className="mb-3 text-sm text-slate-600">Scale 0 to 10. Higher is worse for both lines. Last {chartData.length} entries. Pain score: {history[0].pain.note}.</p>
           <svg
             viewBox={`-24 -8 ${chartWidth + 48} ${chartHeight + 36}`}
             role="img"

@@ -1,9 +1,34 @@
+const crypto = require("node:crypto");
+const { Client } = require("pg");
 const startLocalDatabase = require("../scripts/localDatabase");
+
+// Creates an empty temporary database on a hosted server, and removes it afterwards.
+async function startHostedDatabase(serverUrl) {
+  const name = `menobot_test_${crypto.randomBytes(6).toString("hex")}`;
+  const url = new URL(serverUrl);
+  const adminUrl = new URL(serverUrl);
+  adminUrl.hostname = adminUrl.hostname.replace("-pooler", ""); // create and drop need a direct connection
+  url.pathname = `/${name}`;
+
+  const runAsAdmin = async (sql) => {
+    const client = new Client({ connectionString: adminUrl.href });
+    await client.connect();
+    try {
+      await client.query(sql);
+    } finally {
+      await client.end();
+    }
+  };
+
+  await runAsAdmin(`CREATE DATABASE ${name} TEMPLATE template0`);
+  return { url: url.href, stop: () => runAsAdmin(`DROP DATABASE ${name} WITH (FORCE)`) };
+}
 
 // Starts a fresh, empty database and the real app on a free port.
 async function startTestApp() {
   delete process.env.GROQ_API_KEY;
-  const database = await startLocalDatabase();
+  const serverUrl = process.env.TEST_SERVER_URL;
+  const database = serverUrl ? await startHostedDatabase(serverUrl) : await startLocalDatabase();
   process.env.DATABASE_URL = database.url;
   await require("../db/migrate")(() => {});
   const server = require("../app").listen(0, "127.0.0.1");

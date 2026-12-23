@@ -9,7 +9,8 @@
     "db:local": "node scripts/localDatabase.js",
     "seed": "node scripts/seedDemo.js",
     "accuracy": "node scripts/accuracyReport.js",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "test:hosted": "node scripts/testHosted.js"
   },
   "keywords": [],
   "author": "",

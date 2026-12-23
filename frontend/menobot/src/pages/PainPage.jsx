@@ -84,6 +84,7 @@ function PainPage() {
           eyebrow={`Saved for ${formatDate(saved.logDate)}`} title={`Pain score ${saved.pain.score}/10`}
           badge={<Badge tone={TONES[saved.pain.category]}>{saved.pain.category}</Badge>}
         >
+          <p className="mt-1 text-xs text-slate-500">{saved.pain.note}</p>
           <Why>{saved.pain.reason}</Why>
           <ButtonLink to="/care" className="mt-4">See what may help</ButtonLink>
         </Card>

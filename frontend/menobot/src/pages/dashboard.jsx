@@ -59,6 +59,7 @@ function Dashboard() {
         >
           {pain ? (
             <>
+              <p className="mb-1 text-xs text-slate-500">{pain.note}</p>
               <p className="text-sm text-slate-600">Logged for {formatDate(pain.logDate)}</p>
               <Why>{pain.reason}</Why>
             </>

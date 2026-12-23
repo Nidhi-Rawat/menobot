@@ -1,5 +1,7 @@
 const config = require("../config/healthRules");
 
+const PAIN_SCORE_NOTE = "MenoBot's own score, not a medical scale";
+
 function getPainCategory(score) {
   if (score >= config.pain.severeFrom) return "severe";
   if (score >= config.pain.moderateFrom) return "moderate";
@@ -16,8 +18,9 @@ function calculatePain({ cramps, mood, fatigue, flow }) {
   return {
     score,
     category,
+    note: PAIN_SCORE_NOTE,
     reason: `(40% cramps ${cramps} + 20% mood ${mood} + 20% fatigue ${fatigue} + 20% flow ${flow}) x 2 = ${score}/10. ${config.pain.moderateFrom} or more is moderate, ${config.pain.severeFrom} or more is severe.`,
   };
 }
 
-module.exports = { calculatePain, getPainCategory };
+module.exports = { calculatePain, getPainCategory, PAIN_SCORE_NOTE };

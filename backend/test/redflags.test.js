@@ -57,7 +57,7 @@ test("ordinary questions are not red flags", () => {
 
 test("only the facts a question needs are picked", () => {
   const data = {
-    phase: { label: "Luteal", cycleDay: 20 }, pain: { score: 5.2, category: "moderate" },
+    phase: { label: "Luteal", cycleDay: 20 }, pain: { score: 5.2, category: "moderate", note: "MenoBot's own score" },
     symptoms: { mood: 4, fatigue: 2 }, prediction: { earliest: "2026-01-01", latest: "2026-01-03" },
   };
   assert.deepEqual(pickContext("hello", data), []);

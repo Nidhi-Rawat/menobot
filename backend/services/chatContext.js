@@ -11,7 +11,7 @@ function pickContext(message, data) {
   if (data.phase && PHASE_WORDS.test(message)) {
     facts.push(`Cycle phase (estimate): ${data.phase.label}, cycle day ${data.phase.cycleDay}.`);
   }
-  if (data.pain && PAIN_WORDS.test(message)) facts.push(`Latest pain score: ${data.pain.score}/10 (${data.pain.category}).`);
+  if (data.pain && PAIN_WORDS.test(message)) facts.push(`Latest pain score: ${data.pain.score}/10 (${data.pain.category}). This is ${data.pain.note}.`);
   if (data.symptoms && MOOD_WORDS.test(message)) {
     facts.push(`Latest ratings, 5 is severe: mood trouble ${data.symptoms.mood}, fatigue ${data.symptoms.fatigue}.`);
   }

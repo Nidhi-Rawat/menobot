@@ -13,12 +13,12 @@ These values are in `backend/config/healthRules.js` and `backend/config/redFlags
 | Period late now (PCOS page) | More than 35 days since the last start, or more than your usual cycle if that is longer | Our choice, from the same NHS range |
 | Missed period in the past | A gap over 90 days (then not also counted as irregular) | Our reading of "missed your period 3 times in a row" on [NHS: missed periods](https://www.nhs.uk/conditions/missed-or-late-periods/) |
 | Pain categories | Under 4 mild, 4 to under 7 moderate, 7 and over severe | [NIH Pain Consortium scale](https://webarchive.library.unt.edu/eot2008/20090113170717/http:/painconsortium.nih.gov/pain_scales/NumericRatingScale.pdf). It was made for a direct 0-10 pain rating, not for our combined score |
-| Pain score formula | 40% cramps, 20% each mood, tiredness and flow | Already in the project. No medical source found |
+| Pain score formula | 40% cramps, 20% each mood, tiredness and flow | Already in the project. No medical source found, so the app labels it "MenoBot's own score, not a medical scale" |
 | Ovulation estimate | Cycle length minus 14 (day 14 of 28) | Common estimate, matches [NHS: fertility in the cycle](https://www.nhs.uk/conditions/periods/fertility-in-the-menstrual-cycle/) for 28 days |
 | Ovulation phase | 1 day either side of the estimate | Our choice |
 | Fertile days | 5 days before ovulation to 1 day after | [Johns Hopkins](https://www.hopkinsmedicine.org/health/wellness-and-prevention/calculating-your-monthly-fertility-window). Seen in a search result; the page blocked our automated check, so please open it once |
 | PCOS signs | The 5 signs in the project report | [NHS: PCOS, now PMOS](https://www.nhs.uk/conditions/polycystic-ovary-syndrome-pcos/) lists similar symptoms |
-| PCOS message gets stronger | At 2 or more signs | Our choice. It is not a diagnostic rule |
+| PCOS message gets stronger | At 2 or more signs | Our choice, still to confirm with guide. It is not a diagnostic rule |
 | Phase to nutrient | Iron, protein, antioxidants, calcium and magnesium | Project report |
 
 **Red flags** use these pages: [heavy periods](https://www.nhs.uk/conditions/heavy-periods/), [period pain](https://www.nhs.uk/conditions/period-pain/), [ectopic pregnancy](https://www.nhs.uk/conditions/ectopic-pregnancy/), [toxic shock syndrome](https://www.nhs.uk/conditions/toxic-shock-syndrome/). The Tele-MANAS number 14416 is from the [Ministry of Health](https://pib.gov.in/PressReleasePage.aspx?PRID=1866498).
@@ -40,4 +40,4 @@ These values are in `backend/config/healthRules.js` and `backend/config/redFlags
 | 30 AI questions per user per hour | Protects the Groq quota. Counted before the AI is called |
 | Demo account is read-only and cannot chat | Its password is public |
 | PGlite for tests and local development | A real PostgreSQL engine without installing one |
-| Old MongoDB entries were not moved | They had no owner, so they cannot be given to one user safely. They are still in the local MongoDB |
+| Old MongoDB entries were not moved | They had no owner, so they cannot be given to one user safely. They stay in the local MongoDB (confirmed by Nidhi) |

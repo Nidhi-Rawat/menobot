@@ -14,7 +14,7 @@ MenoBot gives general information. It is not medical advice, not a diagnosis, an
 - **Period log:** start and end dates, a cycle calendar, and the current phase.
 - **Prediction:** last start date + average gap between starts, with a date range that is wider for irregular cycles.
 - **Self-check:** hides each past cycle, predicts it from earlier ones, and shows the average error in days.
-- **Pain log:** a score out of 10, with advice and yoga videos for mild, moderate and severe pain.
+- **Pain log:** a score out of 10 (MenoBot's own score, not a medical scale), with advice and yoga videos for mild, moderate and severe pain.
 - **Meals:** ideas matched to the phase, food region and diet. No AI.
 - **PCOS awareness:** notes five signs worth telling a doctor about.
 - **Chat:** warning signs get a fixed "see a doctor" message before any AI is used. Other questions go to an AI model on Groq, only after you agree.
@@ -90,8 +90,11 @@ Use the demo button on the login page, or `demo@menobot.example` / `demo-menobot
 ```powershell
 cd backend
 npm test
+npm run test:hosted
 npm run accuracy
 ```
+
+`npm test` uses a temporary local database. `npm run test:hosted` runs the same tests on the server in `DATABASE_URL`, in temporary databases that are removed afterwards.
 
 `npm run accuracy` compares three prediction methods on **synthetic** cycles. The same seed always gives the same numbers:
 
