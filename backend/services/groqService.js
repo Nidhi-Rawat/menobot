@@ -59,7 +59,8 @@ async function askGroq(history, question, facts) {
     throw unavailable(429, "The AI is busy right now. Please wait a minute and try again.", "AI_RATE_LIMIT");
   }
 
-  const answer = body?.choices?.[0]?.message?.content?.trim();
+  // The chat shows plain text, so remove markdown the model adds anyway.
+  const answer = body?.choices?.[0]?.message?.content?.replace(/\*\*|^#+ /gm, "").trim();
   if (!response.ok || !answer) {
     console.error("Groq gave no usable answer, status", response.status);
     throw unavailable(502, "The AI could not answer this time. Please try again.", "AI_ERROR");

@@ -1,36 +1,23 @@
-export function parseAppDate(value) {
-  if (!value && value !== 0) {
-    return null
-  }
+// Dates from the backend are "YYYY-MM-DD" text.
+const toIso = (year, month, day) => [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-')
 
-  let parsedDate
-
-  if (typeof value === 'number') {
-    parsedDate = new Date(value < 100000000000 ? value * 1000 : value)
-  } else if (typeof value === 'string' && /^\d+$/.test(value)) {
-    const numericValue = Number(value)
-    parsedDate = new Date(numericValue < 100000000000 ? numericValue * 1000 : numericValue)
-  } else {
-    parsedDate = new Date(value)
-  }
-
-  if (Number.isNaN(parsedDate.getTime()) || parsedDate.getFullYear() < 2000) {
-    return null
-  }
-
-  parsedDate.setHours(0, 0, 0, 0)
-  return parsedDate
+// Today in the user's own time zone.
+export function getToday() {
+  const now = new Date()
+  return toIso(now.getFullYear(), now.getMonth() + 1, now.getDate())
 }
 
-export function formatReadableDate(value) {
-  const parsedDate = parseAppDate(value)
-  if (!parsedDate) {
-    return '--'
-  }
+function format(iso, options) {
+  if (!iso) return '--'
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options })
+}
 
-  return parsedDate.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+export const formatDate = (iso) => format(iso, { day: 'numeric', month: 'long', year: 'numeric' })
+export const formatShortDate = (iso) => format(iso, { day: 'numeric', month: 'short' })
+export const formatMonth = (month) => format(`${month}-01`, { month: 'long', year: 'numeric' })
+
+// "2026-01" + 1 -> "2026-02"
+export function shiftMonth(month, amount) {
+  const [year, number] = month.split('-').map(Number)
+  return new Date(Date.UTC(year, number - 1 + amount, 1)).toISOString().slice(0, 7)
 }

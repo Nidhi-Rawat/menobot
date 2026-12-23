@@ -2,8 +2,11 @@ import { NavLink } from 'react-router-dom'
 
 const navigation = [
   { to: '/', label: 'Dashboard', icon: 'home' },
+  { to: '/periods', label: 'Periods', icon: 'calendar' },
   { to: '/pain', label: 'Pain Log', icon: 'drop' },
+  { to: '/care', label: 'Yoga & Care', icon: 'heart' },
   { to: '/meals', label: 'Meals', icon: 'utensils' },
+  { to: '/pcos', label: 'PCOS Check', icon: 'check' },
   { to: '/insights', label: 'Insights', icon: 'chart' },
   { to: '/chat', label: 'Chat', icon: 'chat' },
 ]
@@ -46,6 +49,26 @@ function Icon({ name, className = 'h-4 w-4' }) {
           <path d="M18.5 3v18" />
         </svg>
       )
+    case 'calendar':
+      return (
+        <svg {...commonProps}>
+          <rect x="3" y="5" width="18" height="16" rx="3" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+        </svg>
+      )
+    case 'heart':
+      return (
+        <svg {...commonProps}>
+          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10Z" />
+        </svg>
+      )
+    case 'check':
+      return (
+        <svg {...commonProps}>
+          <rect x="4" y="4" width="16" height="16" rx="3" />
+          <path d="m8.500 12 2.500 2.500 4.500-5" />
+        </svg>
+      )
     case 'chart':
       return (
         <svg {...commonProps}>
@@ -58,9 +81,7 @@ function Icon({ name, className = 'h-4 w-4' }) {
     default:
       return (
         <svg {...commonProps}>
-          <path d="M5 18h8" />
-          <path d="M19 19l-2.6-2.6" />
-          <path d="M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z" />
+          <path d="M20 12a7.500 7.500 0 0 1-11 6.600L4 20l1.400-4.500A7.500 7.500 0 1 1 20 12Z" />
         </svg>
       )
   }
@@ -68,8 +89,8 @@ function Icon({ name, className = 'h-4 w-4' }) {
 
 function Sidebar() {
   return (
-    <aside className="flex w-full shrink-0 flex-col bg-[linear-gradient(180deg,#2e2b42_0%,#232132_100%)] px-4 py-5 text-white lg:min-h-full lg:w-[250px] lg:px-5 lg:py-7">
-      <div className="mb-6 flex items-center gap-3 px-1">
+    <aside className="flex w-full shrink-0 flex-col bg-[linear-gradient(180deg,#2e2b42_0%,#232132_100%)] px-4 py-4 text-white lg:min-h-full lg:w-[250px] lg:px-5 lg:py-7">
+      <div className="mb-4 flex items-center gap-3 px-1 lg:mb-6">
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#ff8ca9,#f46ca1)] text-white shadow-[0_12px_30px_rgba(244,108,161,0.45)]">
           <svg
             viewBox="0 0 24 24"
@@ -87,11 +108,11 @@ function Sidebar() {
         </div>
         <div>
           <p className="text-[1.7rem] font-semibold leading-none tracking-[-0.04em] text-white">MenoBot</p>
-          <p className="mt-1 max-w-[120px] text-xs leading-5 text-white/65">Women&apos;s health companion</p>
+          <p className="mt-1 text-xs leading-5 lg:max-w-[120px] text-white/65">Women&apos;s health companion</p>
         </div>
       </div>
 
-      <div className="mb-5 rounded-[22px] border border-white/8 bg-white/6 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <div className="mb-5 hidden rounded-[22px] border border-white/8 bg-white/6 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] lg:block">
         <p className="text-sm text-white/72">Daily focus</p>
         <h2 className="mt-2 text-[1.1rem] font-semibold leading-8 text-white">Build a calmer cycle routine</h2>
         <p className="mt-3 text-sm leading-7 text-white/58">
@@ -99,7 +120,7 @@ function Sidebar() {
         </p>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1.5">
+      <nav aria-label="Main" className="grid grid-cols-4 gap-1 lg:flex lg:flex-1 lg:flex-col lg:gap-1.5">
         {navigation.map((item) => (
           <NavLink
             key={item.to}
@@ -107,10 +128,10 @@ function Sidebar() {
             end={item.to === '/'}
             className={({ isActive }) =>
               [
-                'flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium transition duration-200',
+                'flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-center text-xs lg:flex-row lg:gap-3 lg:px-3 lg:py-3 lg:text-sm font-medium transition duration-200',
                 isActive
                   ? 'bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
-                  : 'text-white/70 hover:bg-white/6 hover:text-white',
+                  : 'text-white/80 hover:bg-white/6 hover:text-white',
               ].join(' ')
             }
           >
@@ -121,26 +142,6 @@ function Sidebar() {
           </NavLink>
         ))}
       </nav>
-
-      <div className="mt-5 border-t border-white/10 pt-4">
-        <div className="rounded-2xl bg-white/6 px-3 py-3 text-sm text-white/75">
-          <div className="flex items-center gap-2">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path d="M7 18h9a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.7 1.7A3.5 3.5 0 0 0 7 18Z" />
-            </svg>
-            <span>40 C Frosty sunny</span>
-          </div>
-        </div>
-      </div>
     </aside>
   )
 }

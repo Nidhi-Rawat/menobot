@@ -1,117 +1,53 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
-const HEALTH_LATEST_CACHE_KEY = 'menobot-health-latest'
-const HEALTH_HISTORY_CACHE_KEY = 'menobot-health-history'
-const INSIGHTS_CACHE_KEY = 'menobot-insights'
+import { getToday } from '../utils/date'
 
-function writeCache(key, payload) {
-  try {
-    localStorage.setItem(key, JSON.stringify(payload))
-  } catch {
-    // Ignore storage failures.
-  }
-}
+export const SESSION_ENDED_EVENT = 'menobot-session-ended'
 
-function readCache(key) {
-  try {
-    const rawValue = localStorage.getItem(key)
-    return rawValue ? JSON.parse(rawValue) : null
-  } catch {
-    return null
-  }
-}
-
-async function request(endpoint, options = {}) {
+async function request(path, { method = 'GET', body } = {}) {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
-      },
-      ...options,
+    response = await fetch(`/api${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'X-Client-Date': getToday() },
+      body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new Error(`Backend server is unavailable at ${API_BASE_URL}.`)
+    throw new Error('Cannot reach the MenoBot server. Please check your connection and try again.')
   }
 
-  const contentType = response.headers.get('content-type') || ''
-  const payload = contentType.includes('application/json')
-    ? await response.json()
-    : await response.text()
+  const isJson = response.headers.get('content-type')?.includes('application/json')
+  const payload = isJson ? await response.json() : null
 
   if (!response.ok) {
-    const message =
-      typeof payload === 'object' && payload !== null
-        ? payload.message || 'Something went wrong.'
-        : 'Something went wrong.'
-
-    throw new Error(message)
+    if (payload?.code === 'NOT_LOGGED_IN') window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
+    const error = new Error(payload?.message || 'The MenoBot server is not available right now. Please try again.')
+    error.code = payload?.code
+    throw error
   }
 
   return payload
 }
 
-export function getCachedHealthData() {
-  return readCache(HEALTH_LATEST_CACHE_KEY)
-}
+export const register = (form) => request('/auth/register', { method: 'POST', body: form })
+export const login = (form) => request('/auth/login', { method: 'POST', body: form })
+export const logout = () => request('/auth/logout', { method: 'POST' })
+export const getMe = () => request('/auth/me')
+export const updateProfile = (form) => request('/profile', { method: 'PUT', body: form })
+export const deleteAccount = (password) => request('/profile', { method: 'DELETE', body: { password } })
 
-export function getCachedHealthHistory() {
-  return readCache(HEALTH_HISTORY_CACHE_KEY)
-}
+export const getPeriods = () => request('/cycles')
+export const addPeriod = (period) => request('/cycles', { method: 'POST', body: period })
+export const updatePeriod = (id, period) => request(`/cycles/${id}`, { method: 'PUT', body: period })
+export const deletePeriod = (id) => request(`/cycles/${id}`, { method: 'DELETE' })
+export const getCalendar = (month) => request(`/cycles/calendar?month=${month}`)
 
-export function getCachedInsights() {
-  return readCache(INSIGHTS_CACHE_KEY)
-}
+export const getSymptoms = () => request('/symptoms')
+export const saveSymptoms = (entry) => request('/symptoms', { method: 'POST', body: entry })
 
-export async function getLatestHealthData() {
-  const payload = await request('/api/health/latest')
-  writeCache(HEALTH_LATEST_CACHE_KEY, payload)
-  return payload
-}
+export const getRecommendations = (query = '') => request(`/recommendations${query}`)
+export const savePcosAnswers = (answers) => request('/pcos', { method: 'POST', body: answers })
 
-export async function getHealthHistoryData() {
-  const payload = await request('/api/health/history')
-  writeCache(HEALTH_HISTORY_CACHE_KEY, payload)
-  return payload
-}
-
-export async function getInsightsData() {
-  const payload = await request('/api/insights')
-  writeCache(INSIGHTS_CACHE_KEY, payload)
-  return payload
-}
-
-export async function submitPainData(data) {
-  const payload = await request('/api/health', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
-
-  writeCache(HEALTH_LATEST_CACHE_KEY, payload)
-  return payload
-}
-
-export async function sendMessage(message, healthContext = {}) {
-  return request('/api/chat', {
-    method: 'POST',
-    body: JSON.stringify({
-      message,
-      ...healthContext,
-    }),
-  })
-}
-
-export async function getMealSuggestions(payload) {
-  console.log('Sending:', payload)
-
-  return request('/api/meals', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  })
-}
-
-export const getDashboardData = getLatestHealthData
-export const fetchHealthData = getLatestHealthData
-export const submitHealthData = submitPainData
-export const sendChatMessage = sendMessage
+export const getChat = () => request('/chat')
+export const sendMessage = (message) => request('/chat', { method: 'POST', body: { message } })
+export const setChatConsent = (allowed) => request('/chat/consent', { method: 'PUT', body: { allowed } })
+export const clearChat = () => request('/chat', { method: 'DELETE' })

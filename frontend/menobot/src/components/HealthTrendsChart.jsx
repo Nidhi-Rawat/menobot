@@ -1,14 +1,6 @@
-function formatShortDate(value) {
-  if (!value) return '--'
+import { formatShortDate } from '../utils/date'
 
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '--'
-
-  return date.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-  })
-}
+const ENTRIES_SHOWN = 14
 
 function buildLinePoints(values, width, height, maxValue) {
   if (!values.length) return ''
@@ -23,14 +15,15 @@ function buildLinePoints(values, width, height, maxValue) {
 }
 
 function HealthTrendsChart({ history = [] }) {
-  const chartData = history.map((entry) => ({
-    label: formatShortDate(entry.createdAt),
-    painScore: Number(entry.painScore || 0),
-    mood: Number(entry.mood || 0),
+  const chartData = history.slice(-ENTRIES_SHOWN).map((entry) => ({
+    label: formatShortDate(entry.logDate),
+    painScore: entry.pain.score,
+    mood: entry.mood * 2, // 1-5 shown on the same 0-10 scale as pain
   }))
+  const labelEvery = Math.ceil(chartData.length / 4)
 
-  const chartWidth = 640
-  const chartHeight = 220
+  const chartWidth = 420
+  const chartHeight = 170
   const maxValue = 10
   const painPoints = buildLinePoints(
     chartData.map((entry) => entry.painScore),
@@ -50,7 +43,7 @@ function HealthTrendsChart({ history = [] }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-slate-500">Trend view</p>
-          <h3 className="mt-1 text-lg font-semibold text-slate-900">Pain and mood over time</h3>
+          <h3 className="mt-1 text-lg font-semibold text-slate-900">Pain and mood trouble over time</h3>
         </div>
         <span className="rounded-lg border border-sky-100 bg-sky-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-sky-700">
           Trends
@@ -63,18 +56,24 @@ function HealthTrendsChart({ history = [] }) {
         </div>
       ) : (
         <div className="mt-4 overflow-hidden rounded-xl border border-slate-100 bg-[linear-gradient(180deg,#fffafc_0%,#f8fafc_100%)] p-4">
-          <div className="mb-3 flex flex-wrap gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <div className="mb-3 flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
             <span className="inline-flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
               Pain score
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
-              Mood
+              Mood trouble
             </span>
           </div>
 
-          <svg viewBox={`0 0 ${chartWidth} ${chartHeight + 24}`} className="h-[260px] w-full">
+          <p className="mb-3 text-sm text-slate-600">Scale 0 to 10. Higher is worse for both lines. Last {chartData.length} entries.</p>
+          <svg
+            viewBox={`-24 -8 ${chartWidth + 48} ${chartHeight + 36}`}
+            role="img"
+            aria-label={chartData.map((entry) => `${entry.label}: pain ${entry.painScore}, mood trouble ${entry.mood}`).join('; ')}
+            className="mx-auto h-auto w-full max-w-3xl"
+          >
             {[0, 1, 2, 3, 4].map((step) => {
               const y = (chartHeight / 4) * step
               return (
@@ -94,7 +93,7 @@ function HealthTrendsChart({ history = [] }) {
               <polyline
                 fill="none"
                 stroke="#d14d72"
-                strokeWidth="4"
+                strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 points={painPoints}
@@ -105,7 +104,7 @@ function HealthTrendsChart({ history = [] }) {
               <polyline
                 fill="none"
                 stroke="#4f8dd8"
-                strokeWidth="4"
+                strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 points={moodPoints}
@@ -119,11 +118,13 @@ function HealthTrendsChart({ history = [] }) {
 
               return (
                 <g key={`${entry.label}-${index}`}>
-                  <circle cx={x} cy={painY} r="5" fill="#d14d72" />
-                  <circle cx={x} cy={moodY} r="5" fill="#4f8dd8" />
-                  <text x={x} y={chartHeight + 18} textAnchor="middle" fontSize="11" fill="#64748b">
-                    {entry.label}
-                  </text>
+                  <circle cx={x} cy={painY} r="4" fill="#d14d72" />
+                  <circle cx={x} cy={moodY} r="4" fill="#4f8dd8" />
+                  {index % labelEvery === 0 ? (
+                    <text x={x} y={chartHeight + 22} textAnchor="middle" fontSize="14" fill="#475569">
+                      {entry.label}
+                    </text>
+                  ) : null}
                 </g>
               )
             })}

@@ -1,0 +1,122 @@
+import { useState } from 'react'
+import AccuracyCard from '../components/AccuracyCard'
+import { Button, Card, Field, LoadState, Notice, PageHeader, Why } from '../components/ui'
+import { useLoad } from '../hooks/useLoad'
+import { addPeriod, deletePeriod, getPeriods, getRecommendations, updatePeriod } from '../services/api'
+import { formatDate, getToday } from '../utils/date'
+
+const EMPTY_FORM = { id: null, startDate: '', endDate: '' }
+
+function PeriodsPage() {
+  const periods = useLoad(getPeriods)
+  const results = useLoad(getRecommendations)
+  const [form, setForm] = useState(EMPTY_FORM)
+  const [isBusy, setIsBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  const handleChange = ({ target }) => setForm((current) => ({ ...current, [target.name]: target.value }))
+
+  async function run(action, doneMessage) {
+    setIsBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      await action()
+      setForm(EMPTY_FORM)
+      setMessage(doneMessage)
+      periods.reload()
+      results.reload()
+    } catch (actionError) {
+      setError(actionError.message)
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const period = { startDate: form.startDate, endDate: form.endDate || null }
+    run(() => (form.id ? updatePeriod(form.id, period) : addPeriod(period)), 'Saved.')
+  }
+
+  function handleDelete(period) {
+    if (window.confirm(`Delete the period that started on ${formatDate(period.startDate)}?`)) {
+      run(() => deletePeriod(period.id), 'Deleted.')
+    }
+  }
+
+  const prediction = results.data?.prediction
+  const loadError = periods.error || results.error
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-4">
+      <PageHeader eyebrow="Periods" title="Log your periods">
+        Add the first day, and the last day when it ends. You can add past periods too: more history means better estimates.
+      </PageHeader>
+
+      <Card title={form.id ? 'Edit period' : 'Add a period'}>
+        <form onSubmit={handleSubmit}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="First day" type="date" name="startDate" value={form.startDate} onChange={handleChange} max={getToday()} required />
+            <Field
+              label="Last day (optional)" type="date" name="endDate" value={form.endDate} onChange={handleChange}
+              min={form.startDate} max={getToday()} hint="Leave empty if it is still going on."
+            />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button type="submit" disabled={isBusy}>{isBusy ? 'Saving...' : 'Save period'}</Button>
+            {form.id ? <Button variant="secondary" onClick={() => setForm(EMPTY_FORM)}>Cancel</Button> : null}
+          </div>
+        </form>
+      </Card>
+
+      {error ? <Notice>{error}</Notice> : null}
+      {message ? <Notice tone="green">{message}</Notice> : null}
+      <LoadState isLoading={periods.isLoading} error={loadError} onRetry={() => { periods.reload(); results.reload() }} />
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {prediction ? (
+          <Card eyebrow="Next period (estimate)" title={formatDate(prediction.date)}>
+            <p className="text-sm leading-6 text-slate-600">
+              Likely between {formatDate(prediction.earliest)} and {formatDate(prediction.latest)}.
+            </p>
+            <Why>{prediction.reason}</Why>
+          </Card>
+        ) : null}
+        {results.data ? <AccuracyCard accuracy={results.data.accuracy} /> : null}
+      </div>
+
+      {periods.data ? (
+        <Card title={`Your periods (${periods.data.length})`}>
+          {periods.data.length === 0 ? <p className="text-sm text-slate-600">Nothing logged yet.</p> : null}
+          <ul className="divide-y divide-slate-100">
+            {[...periods.data].reverse().map((period) => (
+              <li key={period.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <span className="text-sm text-slate-800">
+                  {formatDate(period.startDate)} to {period.endDate ? formatDate(period.endDate) : 'not ended yet'}
+                </span>
+                <span className="flex gap-2">
+                  <Button
+                    variant="secondary" className="!px-3 !py-2" aria-label={`Edit period of ${formatDate(period.startDate)}`}
+                    onClick={() => { setForm({ id: period.id, startDate: period.startDate, endDate: period.endDate || '' }); window.scrollTo({ top: 0 }) }}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="danger" className="!px-3 !py-2" aria-label={`Delete period of ${formatDate(period.startDate)}`}
+                    disabled={isBusy} onClick={() => handleDelete(period)}
+                  >
+                    Delete
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+    </div>
+  )
+}
+
+export default PeriodsPage
