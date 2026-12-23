@@ -10,8 +10,8 @@ These values are in `backend/config/healthRules.js` and `backend/config/redFlags
 | Default cycle length | 28 days | [NHS: periods](https://www.nhs.uk/conditions/periods/) |
 | Long period | More than 7 days: suggest a doctor | [NHS: irregular periods](https://www.nhs.uk/conditions/irregular-periods/) |
 | Default period length | 5 days | Our choice inside the NHS range of 2 to 7 days |
-| Period late now | More than 35 days since the last start | Our choice, from the same NHS range |
-| Missed period in the past | A gap over 90 days | Our reading of "missed your period 3 times in a row" on [NHS: missed periods](https://www.nhs.uk/conditions/missed-or-late-periods/) |
+| Period late now (PCOS page) | More than 35 days since the last start, or more than your usual cycle if that is longer | Our choice, from the same NHS range |
+| Missed period in the past | A gap over 90 days (then not also counted as irregular) | Our reading of "missed your period 3 times in a row" on [NHS: missed periods](https://www.nhs.uk/conditions/missed-or-late-periods/) |
 | Pain categories | Under 4 mild, 4 to under 7 moderate, 7 and over severe | [NIH Pain Consortium scale](https://webarchive.library.unt.edu/eot2008/20090113170717/http:/painconsortium.nih.gov/pain_scales/NumericRatingScale.pdf). It was made for a direct 0-10 pain rating, not for our combined score |
 | Pain score formula | 40% cramps, 20% each mood, tiredness and flow | Already in the project. No medical source found |
 | Ovulation estimate | Cycle length minus 14 (day 14 of 28) | Common estimate, matches [NHS: fertility in the cycle](https://www.nhs.uk/conditions/periods/fertility-in-the-menstrual-cycle/) for 28 days |
@@ -30,13 +30,14 @@ These values are in `backend/config/healthRules.js` and `backend/config/redFlags
 | Choice | Why |
 |---|---|
 | Sessions in the database, not JWT | Logout really ends the session. The browser cookie holds a random token; the database holds only its hash |
-| 5 wrong logins per email and address, 20 per address, in 15 minutes | Kept in the database, because serverless instances do not share memory |
+| In 15 minutes: 5 wrong logins per email and address, 20 per address, 50 per email from everywhere | Kept in the database, because serverless instances do not share memory |
 | Average of the last 6 gaps | Old cycles stop affecting the result |
 | Range: at least 1 day, or how much the last gaps vary; 5 days either side when there are fewer than 3 gaps | Irregular cycles must look less certain |
 | A late period stays "late" | The old code silently jumped to the next cycle |
 | Pain score, phase and prediction are never stored | They are calculated on each request, so they cannot go out of date |
 | One symptom entry per day | Saving again updates that day |
 | Age and photo removed from the profile | Nothing used them, so we do not collect them |
+| 30 AI questions per user per hour | Protects the Groq quota. Counted before the AI is called |
 | Demo account is read-only and cannot chat | Its password is public |
 | PGlite for tests and local development | A real PostgreSQL engine without installing one |
 | Old MongoDB entries were not moved | They had no owner, so they cannot be given to one user safely. They are still in the local MongoDB |

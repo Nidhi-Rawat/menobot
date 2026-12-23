@@ -5,11 +5,13 @@ const { daysBetween } = require("./dates");
 const DISCLAIMER = "This is not a diagnosis. Please consult a doctor.";
 
 // Two of the five signs can also be read from the logged periods.
-function readFromLogs(startDates, today) {
+function readFromLogs(startDates, today, cycleLength) {
   const { minUsualGap, maxUsualGap, recentGaps } = config.cycle;
   const gaps = getGaps(startDates).slice(-recentGaps);
-  const unusual = gaps.filter((gap) => gap < minUsualGap || gap > maxUsualGap);
+  // A very long gap counts as a missed period only, so one event is never counted as two signs.
   const missed = gaps.filter((gap) => gap > config.pcos.missedGapDays);
+  const unusual = gaps.filter((gap) => (gap < minUsualGap || gap > maxUsualGap) && !missed.includes(gap));
+  const lateAfter = Math.max(maxUsualGap, cycleLength || 0);
   const daysSinceStart = startDates.length ? daysBetween([...startDates].sort().at(-1), today) : 0;
 
   return {
@@ -18,14 +20,14 @@ function readFromLogs(startDates, today) {
       : null,
     missed: missed.length
       ? `Logged gap longer than ${config.pcos.missedGapDays} days: ${missed.join(", ")}.`
-      : daysSinceStart > maxUsualGap
+      : daysSinceStart > lateAfter
         ? `${daysSinceStart} days since your last logged period started. If you had one since, please log it.`
         : null,
   };
 }
 
-function assessPcos(startDates, answers, today) {
-  const logs = readFromLogs(startDates, today);
+function assessPcos(startDates, answers, today, cycleLength) {
+  const logs = readFromLogs(startDates, today, cycleLength);
   const toIndicator = (key, label, fromLogs = null) => ({
     key,
     label,

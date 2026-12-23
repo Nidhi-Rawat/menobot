@@ -8,8 +8,10 @@ async function recordAttempt(email, ip) {
 
 async function countRecentAttempts(email, ip, minutes) {
   const { rows } = await query(
-    `SELECT count(*) FILTER (WHERE email = $1)::int AS "forEmail", count(*)::int AS "forIp"
-     FROM login_attempts WHERE ip = $2 AND created_at > now() - make_interval(mins => $3)`,
+    `SELECT count(*) FILTER (WHERE email = $1 AND ip = $2)::int AS "forEmailAndIp",
+            count(*) FILTER (WHERE ip = $2)::int AS "forIp",
+            count(*) FILTER (WHERE email = $1)::int AS "forEmail"
+     FROM login_attempts WHERE (ip = $2 OR email = $1) AND created_at > now() - make_interval(mins => $3)`,
     [email, ip, minutes]
   );
   return rows[0];

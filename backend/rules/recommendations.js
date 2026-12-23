@@ -40,7 +40,7 @@ function buildRecommendations({ periods, symptoms, pcosAnswers, profile, today }
     pain,
     meals: phase ? suggestMeals(phase.key, profile.region, profile.diet) : null,
     care: pain ? suggestCare(pain) : null,
-    pcos: assessPcos(startDates, pcosAnswers, today),
+    pcos: assessPcos(startDates, pcosAnswers, today, cycle?.length),
     accuracy: checkAccuracy(startDates),
     insights: generateInsights(pastSymptoms, pastPeriods),
   };

@@ -24,14 +24,14 @@ async function send(req, res) {
 
   // 2. Nothing goes to the AI provider without permission.
   if (!req.user.aiConsent) throw new AppError(403, "Please agree to AI chat first.", "CONSENT_NEEDED");
-  if ((await chat.countRecentAiReplies(req.user.id, 60)) >= MAX_PER_HOUR) {
+  if ((await chat.recordAiRequest(req.user.id, 60)) > MAX_PER_HOUR) {
     throw new AppError(429, `You can ask ${MAX_PER_HOUR} questions an hour. Please come back later.`, "CHAT_LIMIT");
   }
 
   // 3. Send the question, a few recent AI turns, and only the facts it needs.
   const [data, messages] = await Promise.all([
     loadRecommendations(req.user, req.today),
-    chat.listMessages(req.user.id, TURNS_SENT),
+    chat.listAiMessages(req.user.id, TURNS_SENT),
   ]);
   const history = messages.map(({ role, content }) => ({ role, content: removePersonalDetails(content, req.user) }));
   const reply = await askGroq(history, removePersonalDetails(message, req.user), pickContext(message, data));

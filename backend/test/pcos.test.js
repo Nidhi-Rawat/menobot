@@ -24,6 +24,14 @@ test("late now: 35 days since the last start is not late, 36 is", () => {
   assert.equal(present(check(starts(28), NO, 36), "missedPeriods"), true);
 });
 
+test("one very long gap is one sign, not two", () => {
+  assert.equal(check(starts(100)).count, 1);
+});
+
+test("someone with a usual 40-day cycle is not late on day 37", () => {
+  assert.equal(present(assessPcos(["2026-01-01"], NO, "2026-02-07", 40), "missedPeriods"), false);
+});
+
 test("level changes exactly at 2 signs", () => {
   assert.equal(check(starts(28)).level, "none");
   assert.equal(check(starts(28), { ...NO, persistentAcne: true }).level, "one");

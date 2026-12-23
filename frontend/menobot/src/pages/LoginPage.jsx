@@ -47,7 +47,13 @@ function LoginPage() {
             autoComplete={isNew ? 'new-password' : 'current-password'} minLength={isNew ? 8 : undefined}
             hint={isNew ? 'At least 8 characters.' : undefined}
           />
-          {error || startError ? <Notice>{error || startError}</Notice> : null}
+          {error ? <Notice>{error}</Notice> : null}
+          {startError && !error ? (
+            <Notice>
+              <p>{startError}</p>
+              <Button variant="secondary" className="mt-3" onClick={() => window.location.reload()}>Try again</Button>
+            </Notice>
+          ) : null}
           <Button type="submit" className="w-full" disabled={isBusy}>
             {isBusy ? 'Please wait...' : isNew ? 'Create account' : 'Log in'}
           </Button>

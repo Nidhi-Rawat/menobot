@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as api from '../services/api'
 import { AuthContext } from './context'
 
@@ -15,9 +15,15 @@ function clearOldBrowserData() {
 
 // Knows who is logged in and shares it with every page.
 function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
+  const [user, setUserState] = useState(null)
   const [isChecking, setIsChecking] = useState(true)
   const [startError, setStartError] = useState('')
+
+  const setUser = useCallback((next) => {
+    api.setExpectedUser(next)
+    setStartError('')
+    setUserState(next)
+  }, [])
 
   useEffect(() => {
     clearOldBrowserData()
@@ -30,7 +36,7 @@ function AuthProvider({ children }) {
     const endSession = () => setUser(null)
     window.addEventListener(api.SESSION_ENDED_EVENT, endSession)
     return () => window.removeEventListener(api.SESSION_ENDED_EVENT, endSession)
-  }, [])
+  }, [setUser])
 
   const value = useMemo(
     () => ({
@@ -50,7 +56,7 @@ function AuthProvider({ children }) {
         setUser(null)
       },
     }),
-    [user, isChecking, startError],
+    [user, isChecking, startError, setUser],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

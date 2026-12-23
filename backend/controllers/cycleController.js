@@ -23,8 +23,10 @@ const list = async (req, res) => res.json(await cycles.listPeriods(req.user.id))
 
 async function create(req, res) {
   const period = readPeriod(req);
-  checkOverlap(await cycles.listPeriods(req.user.id), period);
-  const saved = await cycles.createPeriod(req.user.id, period.startDate, period.endDate);
+  const saved = await cycles.withPeriodLock(req.user.id, async (run) => {
+    checkOverlap(await cycles.listPeriods(req.user.id, run), period);
+    return cycles.createPeriod(req.user.id, period.startDate, period.endDate, run);
+  });
   if (!saved) throw new AppError(409, "This period is already logged.");
   res.status(201).json(saved);
 }
@@ -32,9 +34,11 @@ async function create(req, res) {
 async function update(req, res) {
   const id = validate.uuid(req.params.id);
   const period = readPeriod(req);
-  const others = (await cycles.listPeriods(req.user.id)).filter((item) => item.id !== id);
-  checkOverlap(others, period);
-  const saved = await cycles.updatePeriod(req.user.id, id, period.startDate, period.endDate);
+  const saved = await cycles.withPeriodLock(req.user.id, async (run) => {
+    const others = (await cycles.listPeriods(req.user.id, run)).filter((item) => item.id !== id);
+    checkOverlap(others, period);
+    return cycles.updatePeriod(req.user.id, id, period.startDate, period.endDate, run);
+  });
   if (!saved) throw new AppError(404, "Entry not found.");
   res.json(saved);
 }

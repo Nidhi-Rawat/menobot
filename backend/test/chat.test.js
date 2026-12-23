@@ -47,7 +47,10 @@ test("with consent the answer is saved, and no name, email or prompt leaks", asy
 test("a red flag never reaches the AI, even with consent", async () => {
   fakeGroq(reply(200, "hi"));
   assert.equal((await ask("I soak a pad every hour")).body.source, "safety");
+  assert.equal((await ask("I fainted\u0000")).body.source, "safety");
   assert.equal(sentToGroq.length, 0);
+  await ask("What should I eat?");
+  assert.doesNotMatch(sentToGroq[0], /soak|fainted/, "warning messages must not be sent later as history");
 });
 
 test("each AI failure has its own clear message and saves nothing", async () => {
@@ -64,6 +67,18 @@ test("each AI failure has its own clear message and saves nothing", async () => 
   assert.equal((await ask("What should I eat?")).body.code, "AI_NO_KEY");
   assert.equal((await user.call("GET", "/recommendations")).status, 200);
   assert.equal((await user.call("GET", "/chat")).body.messages.length, before);
+});
+
+test("the hourly limit counts parallel requests and survives deleting the chat", async () => {
+  process.env.GROQ_API_KEY = "test-key";
+  const heavyUser = await app.createUser("rekha");
+  await heavyUser.call("PUT", "/chat/consent", { allowed: true });
+  fakeGroq(reply(200, "ok"));
+  const send = () => heavyUser.call("POST", "/chat", { message: "What should I eat?" });
+  await Promise.all(Array.from({ length: 35 }, send));
+  assert.ok(sentToGroq.length <= 30, `${sentToGroq.length} requests reached the AI`);
+  await heavyUser.call("DELETE", "/chat");
+  assert.equal((await send()).body.code, "CHAT_LIMIT");
 });
 
 test("the user can delete the chat history", async () => {

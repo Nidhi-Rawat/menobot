@@ -21,6 +21,14 @@ test("the 6th wrong password in 15 minutes is blocked, even if the 7th is right"
   assert.equal((await login("test-password")).status, 200);
 });
 
+test("guesses on one email from many addresses are also limited", async () => {
+  await app.createUser("harsha");
+  await query("DELETE FROM login_attempts");
+  await query("INSERT INTO login_attempts (email, ip) SELECT 'harsha@test.example', '10.0.0.' || n FROM generate_series(1, 50) AS n");
+  const result = await app.createClient().call("POST", "/auth/login", { email: "harsha@test.example", password: "wrong-password" });
+  assert.equal(result.status, 429);
+});
+
 test("unknown email and wrong password give the same answer", async () => {
   await app.createUser("isha");
   await query("DELETE FROM login_attempts");

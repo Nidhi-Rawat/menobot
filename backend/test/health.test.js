@@ -51,6 +51,15 @@ test("wrong dates and overlaps are refused", async () => {
   assert.equal((await user.call("PUT", `/cycles/${saved.body.id}`, { startDate: daysAgo(30), endDate: daysAgo(25) })).status, 200);
 });
 
+test("two overlapping periods sent at the same moment: only one is saved", async () => {
+  const user = await app.createUser("meena");
+  const results = await Promise.all([
+    user.call("POST", "/cycles", { startDate: daysAgo(20), endDate: daysAgo(16) }),
+    user.call("POST", "/cycles", { startDate: daysAgo(19), endDate: daysAgo(15) }),
+  ]);
+  assert.deepEqual(results.map((result) => result.status).sort(), [201, 409]);
+});
+
 test("saving symptoms twice on one day updates that day", async () => {
   const user = await app.createUser("nisha");
   await user.call("POST", "/symptoms", SCORES);

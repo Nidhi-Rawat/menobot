@@ -31,7 +31,8 @@ function getCurrentPhase(periods, cycleLength, today) {
   const cycleDay = daysBetween(last.startDate, today) + 1;
   const periodLength = loggedLength(last) || getUsualPeriodLength(periods);
   const key = getPhaseForDay(cycleDay, cycleLength, periodLength);
-  const isLate = cycleDay > cycleLength;
+  const isDueToday = cycleDay === cycleLength + 1;
+  const isLate = cycleDay > cycleLength + 1;
   const ovulationDate = addDays(last.startDate, cycleLength - config.phase.ovulationDaysBeforeNextPeriod - 1);
 
   return {
@@ -43,9 +44,11 @@ function getCurrentPhase(periods, cycleLength, today) {
     ovulationDate,
     fertileStart: addDays(ovulationDate, -config.phase.fertileDaysBeforeOvulation),
     fertileEnd: addDays(ovulationDate, config.phase.fertileDaysAfterOvulation),
-    reason: isLate
-      ? `Today is day ${cycleDay}, past your usual ${cycleLength}-day cycle, so the phase is only a guess until your next period is logged.`
-      : `Today is day ${cycleDay} of a ${cycleLength}-day cycle. Period days are 1-${periodLength} and ovulation is estimated around day ${cycleLength - config.phase.ovulationDaysBeforeNextPeriod}.`,
+    reason: isDueToday
+      ? `Your usual ${cycleLength}-day cycle ended yesterday, so your next period is expected today.`
+      : isLate
+        ? `Today is day ${cycleDay}, past your usual ${cycleLength}-day cycle, so the phase is only a guess until your next period is logged.`
+        : `Today is day ${cycleDay} of a ${cycleLength}-day cycle. Period days are 1-${periodLength} and ovulation is estimated around day ${cycleLength - config.phase.ovulationDaysBeforeNextPeriod}.`,
   };
 }
 
@@ -64,9 +67,10 @@ function buildCalendar(periods, prediction, today, firstDay, lastDay) {
       let cycleLength = next ? daysBetween(period.startDate, next.startDate) : prediction.cycleLength;
       let cycleDay = daysBetween(period.startDate, date) + 1;
       let periodLength = loggedLength(period) || usualPeriodLength;
-      const isOverdue = !next && prediction.date <= today;
+      const isOverdue = !next && prediction.date < today;
 
-      if (!next && !isOverdue && cycleDay > cycleLength) {
+      // Only future days are projected into the next cycle. Until it is logged, today stays in this one.
+      if (!next && !isOverdue && date > today && cycleDay > cycleLength) {
         cycleDay = ((cycleDay - 1) % cycleLength) + 1;
         periodLength = usualPeriodLength;
       }

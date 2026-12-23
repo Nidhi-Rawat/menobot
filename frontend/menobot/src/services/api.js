@@ -2,13 +2,23 @@ import { getToday } from '../utils/date'
 
 export const SESSION_ENDED_EVENT = 'menobot-session-ended'
 
+// Set after login, so the server can tell when another tab switched accounts.
+let expectedUserId = null
+export const setExpectedUser = (user) => {
+  expectedUserId = user?.id ?? null
+}
+
 async function request(path, { method = 'GET', body } = {}) {
   let response
 
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: { 'Content-Type': 'application/json', 'X-Client-Date': getToday() },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Client-Date': getToday(),
+        ...(expectedUserId && { 'X-Expected-User': expectedUserId }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
@@ -20,6 +30,7 @@ async function request(path, { method = 'GET', body } = {}) {
 
   if (!response.ok) {
     if (payload?.code === 'NOT_LOGGED_IN') window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
+    if (payload?.code === 'USER_CHANGED') window.location.reload()
     const error = new Error(payload?.message || 'The MenoBot server is not available right now. Please try again.')
     error.code = payload?.code
     throw error

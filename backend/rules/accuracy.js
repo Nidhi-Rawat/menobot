@@ -21,7 +21,7 @@ function backtest(startDates) {
     for (const [name, predict] of Object.entries(METHODS)) {
       errors[name] = Math.abs(Math.round(predict(earlier)) - gaps[index]);
     }
-    tests.push({ actual: gaps[index], predicted: Math.round(METHODS.plainAverage(earlier)), errors });
+    tests.push({ cycle: index + 1, actual: gaps[index], predicted: Math.round(METHODS.plainAverage(earlier)), errors });
   }
 
   return tests;
@@ -45,7 +45,7 @@ function checkAccuracy(startDates) {
     count: tests.length,
     averageErrorDays: averages.plainAverage,
     methods: averages,
-    tests: tests.map(({ actual, predicted }) => ({ actual, predicted })),
+    tests: tests.map(({ cycle, actual, predicted }) => ({ cycle, actual, predicted })),
     reason: `Each of your last ${tests.length} cycle length${tests.length === 1 ? " was" : "s was"} hidden and predicted from the cycles before it. This is the average miss.`,
   };
 }

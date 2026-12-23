@@ -9,8 +9,9 @@ const COOKIE_NAME = "menobot_session";
 const SESSION_DAYS = 7;
 const HASH_ROUNDS = 12;
 const WINDOW_MINUTES = 15;
-const MAX_PER_EMAIL = 5;
+const MAX_PER_EMAIL_AND_IP = 5;
 const MAX_PER_IP = 20;
+const MAX_PER_EMAIL = 50; // from all addresses together. High, so strangers cannot easily lock someone out
 
 // Compared against when the email is unknown, so both cases take the same time.
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", HASH_ROUNDS);
@@ -26,7 +27,7 @@ async function startSession(userId) {
 async function limitAttempts(email, ip) {
   await attempts.recordAttempt(email, ip);
   const recent = await attempts.countRecentAttempts(email, ip, WINDOW_MINUTES);
-  if (recent.forEmail > MAX_PER_EMAIL || recent.forIp > MAX_PER_IP) {
+  if (recent.forEmailAndIp > MAX_PER_EMAIL_AND_IP || recent.forIp > MAX_PER_IP || recent.forEmail > MAX_PER_EMAIL) {
     throw new AppError(429, `Too many attempts. Please wait ${WINDOW_MINUTES} minutes and try again.`, "TOO_MANY_ATTEMPTS");
   }
 }

@@ -26,13 +26,15 @@ test("bug 4: the same log gives a new phase as days pass", () => {
   assert.equal(getCurrentPhase(periods, 28, "2026-01-20").key, "luteal");
 });
 
-test("day 28 is on time and day 29 is late", () => {
-  assert.equal(getCurrentPhase(periods, 28, "2026-01-28").isLate, false);
-  assert.equal(getCurrentPhase(periods, 28, "2026-01-29").isLate, true);
+test("day 29 is the due day and day 30 is late, same as the prediction", () => {
+  assert.equal(getCurrentPhase(periods, 28, "2026-01-29").isLate, false);
+  assert.equal(predictNextPeriod(["2026-01-01"], "2026-01-29").daysLate, 0);
+  assert.equal(getCurrentPhase(periods, 28, "2026-01-30").isLate, true);
+  assert.equal(predictNextPeriod(["2026-01-01"], "2026-01-30").daysLate, 1);
 });
 
 test("calendar and current phase agree on every day", () => {
-  for (let day = 1; day <= 28; day += 1) {
+  for (let day = 1; day <= 31; day += 1) {
     const today = `2026-01-${String(day).padStart(2, "0")}`;
     const [cell] = buildCalendar(periods, predictNextPeriod(["2026-01-01"], today), today, today, today);
     assert.equal(cell.phase, getCurrentPhase(periods, 28, today).key);

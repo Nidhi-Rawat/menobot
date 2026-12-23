@@ -46,10 +46,11 @@ function CycleCalendar({ today }) {
             return (
               <div
                 key={day.date}
+                role="img"
                 title={describe(day)}
                 aria-label={describe(day)}
                 className={[
-                  'h-12 rounded-lg border p-1.5 sm:h-16 sm:p-2',
+                  'h-12 rounded-lg border p-1.5 sm:h-16 sm:p-2 leading-none sm:leading-normal',
                   tone?.cell || 'bg-white',
                   day.isPredictedStart ? 'border-2 border-dashed border-rose-500' : 'border-slate-200',
                   day.date === today ? 'ring-2 ring-slate-800' : '',
@@ -60,6 +61,7 @@ function CycleCalendar({ today }) {
                   <span className="text-sm font-semibold text-slate-900">{Number(day.date.slice(8))}</span>
                   {tone ? <span className={`mt-1 h-2 w-2 rounded-full ${tone.dot}`} /> : null}
                 </div>
+                <span className="text-[11px] text-slate-600 sm:hidden">{day.isPredictedStart ? 'Due' : day.label?.charAt(0)}</span>
                 <span className="hidden text-[11px] text-slate-600 sm:block">{day.isPredictedStart ? 'Expected' : day.label}</span>
               </div>
             )

@@ -54,7 +54,7 @@ function ChatPage() {
     if (!message || pending) return
     setPending(message)
     // The text stays in the box if sending fails, so nothing has to be typed again.
-    if (await run(() => sendMessage(message))) setInput('')
+    if (await run(() => sendMessage(message))) setInput((current) => (current.trim() === message ? '' : current))
     setPending('')
   }
 

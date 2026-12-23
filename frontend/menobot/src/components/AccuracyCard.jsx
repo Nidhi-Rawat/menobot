@@ -14,9 +14,9 @@ function AccuracyCard({ accuracy }) {
                 <tr><th className="py-1 font-medium">Cycle</th><th className="font-medium">Predicted</th><th className="font-medium">Real</th></tr>
               </thead>
               <tbody className="text-slate-800">
-                {accuracy.tests.slice(-6).map((test, index) => (
-                  <tr key={index} className="border-t border-slate-100">
-                    <td className="py-1.5">{index + 1}</td><td>{test.predicted} days</td><td>{test.actual} days</td>
+                {accuracy.tests.slice(-6).map((test) => (
+                  <tr key={test.cycle} className="border-t border-slate-100">
+                    <td className="py-1.5">{test.cycle}</td><td>{test.predicted} days</td><td>{test.actual} days</td>
                   </tr>
                 ))}
               </tbody>

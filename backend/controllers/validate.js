@@ -6,13 +6,16 @@ const fail = (message) => {
 };
 
 function email(value) {
-  const text = typeof value === "string" ? value.trim().toLowerCase() : "";
+  const text = clean(value).toLowerCase();
   if (text.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) fail("Please enter a valid email.");
   return text;
 }
 
+// PostgreSQL cannot store the NUL character, so it is removed here.
+const clean = (value) => (typeof value === "string" ? value.replaceAll("\0", "").trim() : "");
+
 function text(value, label, max) {
-  const trimmed = typeof value === "string" ? value.trim() : "";
+  const trimmed = clean(value);
   if (!trimmed) fail(`${label} is required.`);
   if (trimmed.length > max) fail(`${label} can be at most ${max} characters.`);
   return trimmed;
@@ -21,6 +24,7 @@ function text(value, label, max) {
 // bcrypt only reads the first 72 bytes, so longer passwords are refused instead of silently cut.
 function newPassword(value) {
   if (typeof value !== "string" || value.length < 8) fail("Password must have at least 8 characters.");
+  if (value.includes("\0")) fail("Password contains a character that cannot be used.");
   if (Buffer.byteLength(value) > 72) fail("Password is too long.");
   return value;
 }
