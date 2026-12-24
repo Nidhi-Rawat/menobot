@@ -108,6 +108,15 @@ npm run accuracy
 
 Numbers are the average error in days. They describe made-up data, not real people, and are not clinical accuracy.
 
+## Deployment (Vercel)
+
+One Vercel project serves both parts on one address, so the login cookie needs no extra setup. `vercel.json` builds the frontend and sends every `/api` request to `api/index.js`, which loads the Express app from `backend/`.
+
+1. Import the repository in Vercel. Keep the root directory as it is.
+2. Add `DATABASE_URL` (the pooled connection string of a hosted PostgreSQL) and `GROQ_API_KEY` as environment variables.
+3. Run `npm run migrate` in `backend` with the same `DATABASE_URL`.
+4. Deploy.
+
 ## Limitations
 
 - Dates, phases and fertile days are estimates from a calendar. Real ovulation can be earlier or later.

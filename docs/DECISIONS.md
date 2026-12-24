@@ -65,3 +65,4 @@ These values are in `backend/config/healthRules.js` and `backend/config/redFlags
 | Fonts are installed with the app (Literata and Public Sans) | No request goes to an outside font server |
 | On a phone, 4 pages are tabs at the bottom and 4 are under "More" | Eight tabs do not fit on a small screen |
 | The local database gets one connection, a hosted one gets 5 | PGlite shares one session between connections. Two sign-ups at the same moment once gave one user the other's account. Real PostgreSQL keeps connections apart |
+| One Vercel project: static frontend plus one `/api` function | Same address for both, so the login cookie works without CORS. Vercel's newer Services mode is still in beta |

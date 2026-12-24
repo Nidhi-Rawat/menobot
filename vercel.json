@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --omit=dev --prefix backend && npm ci --include=dev --prefix frontend/menobot",
+  "buildCommand": "npm run build --prefix frontend/menobot",
+  "outputDirectory": "frontend/menobot/dist",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
