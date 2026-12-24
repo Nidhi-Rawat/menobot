@@ -7,10 +7,10 @@ function VideoList({ videos }) {
             href={video.url}
             target="_blank"
             rel="noreferrer"
-            className="block h-full rounded-xl border border-slate-100 bg-slate-50 p-4 transition hover:border-rose-200 hover:bg-rose-50"
+            className="block h-full border border-muted p-4 hover:border-fg"
           >
-            <span className="text-sm font-semibold text-slate-900">{video.title}</span>
-            <span className="mt-1 block text-sm text-slate-600">
+            <span className="font-medium underline underline-offset-4">{video.title}</span>
+            <span className="mt-1 block text-sm text-muted">
               {video.channel}, {video.minutes} min, opens YouTube
             </span>
           </a>

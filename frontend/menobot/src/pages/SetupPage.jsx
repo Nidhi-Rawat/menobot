@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useAuth } from '../auth/context'
 import ChoiceCards from '../components/ChoiceCards'
 import FoodPicker from '../components/FoodPicker'
+import Pad from '../components/Pad'
 import RangeCalendar from '../components/RangeCalendar'
 import { Button, Field, LoadState, Notice } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { finishSetup, getPeriods } from '../services/api'
 import { formatDate, getToday, shiftDay } from '../utils/date'
+import { PHASES } from '../utils/phases'
 import { ALLERGY_OPTIONS, AVOID_OPTIONS, DIET_OPTIONS, FLOW_OPTIONS } from '../utils/options'
 
 const PERIODS_ASKED = 3
@@ -88,7 +90,7 @@ function SetupForm({ logged }) {
       body: (
         <>
           <RangeCalendar key={max} {...draft} max={max} onChange={setDraft} />
-          <p role="status" className="mt-3 text-sm text-slate-700">
+          <p role="status" className="mt-3 text-sm text-fg">
             {draft.startDate
               ? draft.endDate
                 ? `${formatDate(draft.startDate)} to ${formatDate(draft.endDate)} (${countDays(draft)} days)`
@@ -96,7 +98,7 @@ function SetupForm({ logged }) {
               : 'No day chosen yet.'}
           </p>
           {draft.startDate ? (
-            <button type="button" className="mt-1 text-sm font-medium text-rose-700 hover:underline" onClick={() => setDraft(EMPTY)}>Clear dates</button>
+            <button type="button" className="mt-1 text-sm font-medium text-accent hover:underline" onClick={() => setDraft(EMPTY)}>Clear dates</button>
           ) : null}
         </>
       ),
@@ -145,16 +147,18 @@ function SetupForm({ logged }) {
   const { title, help, body, actions } = screens[step]()
 
   return (
-    <>
-      <div className="flex items-center justify-between gap-3 text-sm text-slate-600">
-        <p>Question {position + 1} of {steps.length}</p>
-        <button type="button" className="hover:underline" onClick={() => logout().catch((logoutError) => setError(logoutError.message))}>Log out</button>
-      </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-rose-100" aria-hidden="true">
-        <div className="h-full bg-rose-600" style={{ width: `${((position + 1) / steps.length) * 100}%` }} />
-      </div>
-      <h1 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-slate-900">{title}</h1>
-      <p className="mt-1 mb-4 text-sm leading-6 text-slate-600">{help}</p>
+    <Pad
+      stubs={steps.slice(0, position).map((name) => (name === 'period' ? PHASES.menstrual.stub : PHASES.luteal.stub))}
+      edges={steps.slice(position + 1).map(() => false)}
+      top={
+        <>
+          <span>Question {position + 1} of {steps.length}</span>
+          <button type="button" className="underline underline-offset-4" onClick={() => logout().catch((logoutError) => setError(logoutError.message))}>Log out</button>
+        </>
+      }
+    >
+      <h1 className="mt-7 font-serif text-[1.75rem] leading-snug font-light">{title}</h1>
+      <p className="mt-2 mb-6 text-muted">{help}</p>
       {body}
       {error ? <div className="mt-4"><Notice>{error}</Notice></div> : null}
       {/* The next question's button appears in the same place, so the second half of a double click must not press it. */}
@@ -165,7 +169,7 @@ function SetupForm({ logged }) {
         {position > 0 ? <Button variant="secondary" onClick={goBack}>Back</Button> : <span />}
         {actions}
       </div>
-    </>
+    </Pad>
   )
 }
 
@@ -173,11 +177,9 @@ function SetupForm({ logged }) {
 function SetupPage() {
   const { data, error, isLoading, reload } = useLoad(getPeriods)
   return (
-    <main className="flex min-h-screen items-center justify-center p-3 sm:p-4">
-      <div className="w-full max-w-2xl rounded-[28px] bg-[linear-gradient(135deg,#fff8fb_0%,#f7eef6_100%)] p-5 shadow-2xl sm:p-7">
-        <LoadState isLoading={isLoading} error={error} onRetry={reload} />
-        {data ? <SetupForm logged={data} /> : null}
-      </div>
+    <main className="mx-auto max-w-[680px] px-4 py-6 sm:py-12">
+      <p className="mb-5 font-serif text-[1.4rem] font-medium">MenoBot</p>
+      {data ? <SetupForm logged={data} /> : <Pad><div className="py-8"><LoadState isLoading={isLoading} error={error} onRetry={reload} /></div></Pad>}
     </main>
   )
 }

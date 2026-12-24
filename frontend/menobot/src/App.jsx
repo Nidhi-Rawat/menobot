@@ -12,22 +12,19 @@ import PainPage from './pages/PainPage'
 import PcosPage from './pages/PcosPage'
 import PeriodsPage from './pages/PeriodsPage'
 import SetupPage from './pages/SetupPage'
-import { Button, Notice } from './components/ui'
+import { ErrorBoundary, MessageScreen } from './components/ErrorScreen'
 
 function Pages() {
   const { user, isChecking, startError } = useAuth()
 
-  if (isChecking) return <p role="status" className="p-8 text-center text-white">Loading MenoBot...</p>
+  if (isChecking) return <MessageScreen title="Loading MenoBot..." />
   // The server could not be asked who is logged in. The login still exists, so do not show the login page.
   if (startError) {
     return (
-      <main className="mx-auto max-w-md p-6">
-        <Notice>
-          <p>{startError}</p>
-          <p className="mt-1">You have not been logged out.</p>
-          <Button className="mt-3" onClick={() => window.location.reload()}>Try again</Button>
-        </Notice>
-      </main>
+      <MessageScreen title="MenoBot could not be opened" onRetry={() => window.location.reload()}>
+        <p>{startError}</p>
+        <p className="mt-1">You have not been logged out.</p>
+      </MessageScreen>
     )
   }
   if (!user) return <LoginPage />
@@ -54,7 +51,9 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Pages />
+        <ErrorBoundary>
+          <Pages />
+        </ErrorBoundary>
       </AuthProvider>
     </BrowserRouter>
   )

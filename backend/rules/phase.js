@@ -92,4 +92,16 @@ function buildCalendar(periods, prediction, today, firstDay, lastDay, typicalPer
   return days;
 }
 
-module.exports = { LABELS, loggedLength, getPhaseForDay, getUsualPeriodLength, getCurrentPhase, buildCalendar };
+// One page per day for the tear-off calendar on the dashboard: from the last period start
+// to the last likely day of the next one, or to today if the period is late.
+function buildCyclePages(periods, prediction, today, typicalPeriodLength) {
+  const last = periods.at(-1);
+  if (!last || !prediction) return [];
+  const lastDay = prediction.latest > today ? prediction.latest : today;
+  return buildCalendar(periods, prediction, today, last.startDate, lastDay, typicalPeriodLength).map((day) => ({
+    ...day,
+    mayStart: day.date >= today && day.date >= prediction.earliest && day.date <= prediction.latest,
+  }));
+}
+
+module.exports = { LABELS, buildCyclePages, loggedLength, getPhaseForDay, getUsualPeriodLength, getCurrentPhase, buildCalendar };

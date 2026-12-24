@@ -7,12 +7,12 @@ import { Card, Notice } from './ui'
 
 function FlowButtons({ date, value, disabled, onPick }) {
   return (
-    <div role="group" aria-label={`Flow on ${formatDate(date)}`} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={`Flow on ${formatDate(date)}`} className="flex gap-1 sm:gap-1.5">
       {FLOW_OPTIONS.map((option) => (
         <button
           key={option.value} type="button" title={option.description} disabled={disabled} aria-pressed={value === option.value}
           onClick={() => onPick(date, option.value)}
-          className={`rounded-lg border px-2.5 py-1.5 text-xs sm:text-sm ${value === option.value ? 'border-rose-600 bg-rose-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-rose-50'}`}
+          className={`flex-1 border px-1 py-2 text-[0.8125rem] sm:flex-none sm:px-2.5 sm:py-1.5 sm:text-sm ${value === option.value ? 'border-brick-dark bg-brick-dark text-paper' : 'border-muted hover:border-fg'}`}
         >
           {option.label}
         </button>
@@ -54,7 +54,7 @@ function FlowLog({ data, onSaved }) {
 
   return (
     <Card title="Daily flow log">
-      <p className="mb-2 text-sm font-medium text-slate-700">Today, {formatDate(data.today)}</p>
+      <p className="mb-2 text-sm font-medium text-fg">Today, {formatDate(data.today)}</p>
       <FlowButtons date={data.today} value={data.flowByDate[data.today]} disabled={isBusy} onPick={pick} />
 
       {newPeriodDate ? (
@@ -65,25 +65,25 @@ function FlowLog({ data, onSaved }) {
           />
         </div>
       ) : null}
-      {message ? <p role="status" className="mt-2 text-sm text-emerald-800">{message}</p> : null}
+      {message ? <p role="status" className="mt-2 text-sm text-fg">{message}</p> : null}
       {error ? <div className="mt-3"><Notice>{error}</Notice></div> : null}
 
       {period ? (
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <label className="text-sm font-medium text-slate-700">
+        <div className="mt-5 border-t border-line pt-4">
+          <label className="text-sm font-medium text-fg">
             Flow by day for{' '}
-            <select value={period.id} onChange={(event) => setChosenId(event.target.value)} className="ml-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5">
+            <select value={period.id} onChange={(event) => setChosenId(event.target.value)} className="ml-1 border border-line px-2 py-1.5">
               {data.periods.map((item) => <option key={item.id} value={item.id}>{formatDate(item.startDate)}</option>)}
             </select>
           </label>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted">
             {period.length ? `Length: ${period.length} days${period.endFromFlow ? ' (worked out from your daily flow)' : ''}.` : 'Length: not known yet. Tap None on the first day without bleeding, or add the last day.'}{' '}
             {period.heaviestDays.length ? `Heaviest: day ${period.heaviestDays.join(', ')}.` : 'Log the flow to see your heaviest day.'}
           </p>
           <ul className="mt-3 space-y-2">
             {period.days.map((day) => (
               <li key={day.date} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-                <span className="w-32 shrink-0 text-sm text-slate-700">Day {day.periodDay} · {formatShortDate(day.date)}</span>
+                <span className="w-32 shrink-0 text-sm text-fg">Day {day.periodDay} · {formatShortDate(day.date)}</span>
                 <FlowButtons date={day.date} value={day.flow} disabled={isBusy} onPick={pick} />
               </li>
             ))}
@@ -91,8 +91,8 @@ function FlowLog({ data, onSaved }) {
         </div>
       ) : null}
 
-      <details className="mt-4 text-sm text-slate-600">
-        <summary className="cursor-pointer font-medium text-rose-700">What do these words mean?</summary>
+      <details className="mt-4 text-sm text-muted">
+        <summary className="cursor-pointer font-medium text-accent">What do these words mean?</summary>
         <ul className="mt-2 space-y-1">
           {FLOW_OPTIONS.map((option) => <li key={option.value}><strong>{option.label}:</strong> {option.description}</li>)}
         </ul>

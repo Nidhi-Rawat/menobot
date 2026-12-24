@@ -1,2 +1,4 @@
 @import "tailwindcss";
+@import "@fontsource-variable/literata/opsz.css";
+@import "@fontsource-variable/public-sans/wght.css";
 @import "./styles/theme.css";

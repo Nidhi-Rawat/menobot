@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/context'
 import { ALLERGY_OPTIONS, AVOID_OPTIONS, DIET_OPTIONS, FLOW_OPTIONS } from '../utils/options'
 import FoodPicker from './FoodPicker'
+import { Rail } from './Pad'
 import { Button, Field, Notice, Select } from './ui'
 
 const FLOW_CHOICES = [{ value: '', label: 'Not sure' }, ...FLOW_OPTIONS.slice(1)]
@@ -65,10 +66,12 @@ function ProfileDialog({ onClose }) {
       ref={dialogRef}
       onClose={onClose}
       aria-label="Profile and settings"
-      className="m-auto w-[min(36rem,calc(100vw-2rem))] rounded-2xl bg-white p-5 shadow-2xl backdrop:bg-slate-950/40"
+      className="on-paper m-auto w-[min(40rem,calc(100vw-2rem))] bg-paper backdrop:bg-rail/70"
     >
+      <Rail />
+      <div className="p-5 sm:p-8">
       <form onSubmit={handleSave}>
-        <h2 className="text-xl font-semibold text-slate-900">Profile and settings</h2>
+        <h2 className="text-xl text-fg">Profile and settings</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="Name" name="name" value={form.name} onChange={handleChange} required maxLength={60} />
           <Field
@@ -95,10 +98,10 @@ function ProfileDialog({ onClose }) {
 
       {error ? <div className="mt-4"><Notice>{error}</Notice></div> : null}
 
-      <div className="mt-5 border-t border-slate-200 pt-4">
+      <div className="mt-5 border-t border-line pt-4">
         {isDeleting ? (
           <form onSubmit={handleDelete}>
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-fg">
               This permanently deletes your account, periods, flow, symptoms, PCOS answers, meal ideas and chats. It cannot be undone.
             </p>
             <Field
@@ -110,6 +113,7 @@ function ProfileDialog({ onClose }) {
         ) : (
           <Button variant="danger" onClick={() => setIsDeleting(true)}>Delete my account</Button>
         )}
+      </div>
       </div>
     </dialog>
   )

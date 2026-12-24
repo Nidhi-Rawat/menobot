@@ -58,3 +58,8 @@ These values are in `backend/config/healthRules.js` and `backend/config/redFlags
 | AI dishes are asked for once a day | Faster and uses less of the shared limit of 30 AI requests an hour. After a failure it tries again after 10 minutes |
 | One consent for all AI uses, asked again from everyone | The old consent was only about chat |
 | An AI explanation is refused if it has a number that code did not calculate, or names an illness | AI can make mistakes. The check cannot catch every wrong sentence |
+| The app looks like a tear-off calendar | One idea for every page. Torn strips are past days, pages below are days left, and orange pages are when the next period may start |
+| The backend sends the calendar pages | The frontend only draws them, so the dashboard and the monthly calendar cannot disagree |
+| Fonts are installed with the app (Literata and Public Sans) | No request goes to an outside font server |
+| On a phone, 4 pages are tabs at the bottom and 4 are under "More" | Eight tabs do not fit on a small screen |
+| The local database gets one connection, a hosted one gets 5 | PGlite shares one session between connections. Two sign-ups at the same moment once gave one user the other's account. Real PostgreSQL keeps connections apart |

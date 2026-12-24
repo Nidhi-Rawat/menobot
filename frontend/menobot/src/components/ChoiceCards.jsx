@@ -7,12 +7,12 @@ function ChoiceCards({ name, legend, options, value, onChange }) {
         {options.map((option) => (
           <label
             key={option.value}
-            className={`flex cursor-pointer gap-3 rounded-xl border p-3 ${value === option.value ? 'border-rose-500 bg-rose-50' : 'border-slate-200 bg-white hover:bg-slate-50'}`}
+            className={`flex cursor-pointer gap-3 border p-3 ${value === option.value ? 'border-fg bg-edge' : 'border-line hover:border-muted'}`}
           >
-            <input type="radio" name={name} checked={value === option.value} onChange={() => onChange(option.value)} className="mt-1 accent-rose-600" />
+            <input type="radio" name={name} checked={value === option.value} onChange={() => onChange(option.value)} className="mt-1 accent-brick-dark" />
             <span className="text-sm">
-              <span className="font-semibold text-slate-900">{option.label}</span>
-              {option.description ? <span className="block leading-6 text-slate-600">{option.description}</span> : null}
+              <span className="font-medium">{option.label}</span>
+              {option.description ? <span className="block text-muted">{option.description}</span> : null}
             </span>
           </label>
         ))}

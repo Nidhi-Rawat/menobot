@@ -1,30 +1,33 @@
 import { Link } from 'react-router-dom'
+import { Edges, Rail } from './Pad'
 
-const GRADIENT = 'bg-[linear-gradient(135deg,#7d5a7c_0%,#a07a98_100%)]'
-const BUTTON =
-  'inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60'
+const BUTTON = 'inline-flex items-center justify-center border px-5 py-2.5 text-sm font-medium disabled:opacity-55'
 const VARIANTS = {
-  primary: `${GRADIENT} text-white shadow-md hover:opacity-95`,
-  secondary: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
-  danger: 'border border-rose-200 bg-white text-rose-700 hover:bg-rose-50',
+  primary: 'border-fill bg-fill text-on-fill enabled:hover:underline underline-offset-4',
+  secondary: 'border-muted text-fg enabled:hover:border-fg enabled:hover:underline underline-offset-4',
+  danger: 'border-accent text-accent enabled:hover:underline underline-offset-4',
 }
 const INPUT =
-  'mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100 disabled:text-slate-500'
+  'mt-1.5 w-full border border-muted bg-white/70 px-3.5 py-2.5 text-fg focus:bg-white focus-visible:outline-offset-0 disabled:text-muted'
 
 export function Button({ variant = 'primary', className = '', type = 'button', ...props }) {
   return <button type={type} className={`${BUTTON} ${VARIANTS[variant]} ${className}`} {...props} />
 }
 
 export function ButtonLink({ variant = 'primary', className = '', ...props }) {
-  return <Link className={`${BUTTON} ${VARIANTS[variant]} ${className}`} {...props} />
+  return <Link className={`${BUTTON} ${VARIANTS[variant]} hover:underline ${className}`} {...props} />
+}
+
+export function TextLink({ className = '', ...props }) {
+  return <Link className={`text-accent underline underline-offset-4 hover:decoration-2 ${className}`} {...props} />
 }
 
 export function Field({ label, hint, className = '', ...props }) {
   return (
     <label className={`block ${className}`}>
-      <span className="text-sm font-medium text-slate-700">{label}</span>
+      <span className="text-sm">{label}</span>
       <input className={INPUT} {...props} />
-      {hint ? <span className="mt-1 block text-xs text-slate-500">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs text-muted">{hint}</span> : null}
     </label>
   )
 }
@@ -32,7 +35,7 @@ export function Field({ label, hint, className = '', ...props }) {
 export function Select({ label, options, ...props }) {
   return (
     <label className="block">
-      <span className="text-sm font-medium text-slate-700">{label}</span>
+      <span className="text-sm">{label}</span>
       <select className={INPUT} {...props}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -44,14 +47,30 @@ export function Select({ label, options, ...props }) {
   )
 }
 
+// One sheet of paper with a title. Every page except the dashboard sits on it.
+export function Page({ title, intro, children }) {
+  return (
+    <div className="mx-auto max-w-[920px]">
+      <Rail />
+      <div className="on-paper bg-paper px-5 pt-8 pb-10 sm:px-10 sm:pt-10">
+        <h1 className="font-serif text-[2rem] leading-tight font-light sm:text-[2.6rem]">{title}</h1>
+        {intro ? <p className="mt-3 max-w-[62ch] text-muted">{intro}</p> : null}
+        <div className="mt-8 flex flex-col gap-9">{children}</div>
+      </div>
+      <Edges marks={[false, false, false]} />
+    </div>
+  )
+}
+
+// A part of a page, separated by a thin rule instead of a box.
 export function Card({ title, eyebrow, badge, className = '', children }) {
   return (
-    <section className={`min-w-0 rounded-xl border border-white/70 bg-white/90 p-4 shadow-md shadow-rose-100/30 ${className}`}>
+    <section className={`min-w-0 border-t border-line pt-5 ${className}`}>
       {title || badge ? (
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div>
-            {eyebrow ? <p className="text-sm font-medium text-slate-500">{eyebrow}</p> : null}
-            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+            {eyebrow ? <p className="text-sm text-muted">{eyebrow}</p> : null}
+            <h2 className="font-serif text-[1.4rem] leading-snug font-normal">{title}</h2>
           </div>
           {badge}
         </div>
@@ -61,51 +80,39 @@ export function Card({ title, eyebrow, badge, className = '', children }) {
   )
 }
 
-const BADGE_TONES = {
-  rose: 'border-rose-200 bg-rose-50 text-rose-700',
-  amber: 'border-amber-200 bg-amber-50 text-amber-800',
-  green: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  sky: 'border-sky-200 bg-sky-50 text-sky-800',
+const TONES = {
+  alert: 'bg-[#f2d6c9]',
+  caution: 'bg-[#f2e3bb]',
+  good: 'bg-[#d5e3da]',
+  plain: 'bg-edge',
 }
 
-export function Badge({ tone = 'rose', children }) {
-  return (
-    <span className={`shrink-0 rounded-lg border px-3 py-1 text-xs font-semibold ${BADGE_TONES[tone]}`}>{children}</span>
-  )
+export function Badge({ tone = 'plain', children }) {
+  return <span className={`on-paper shrink-0 px-2.5 py-0.5 text-xs ${TONES[tone]}`}>{children}</span>
 }
 
-export function PageHeader({ eyebrow, title, children }) {
+export function Notice({ tone = 'alert', children }) {
   return (
-    <header className="rounded-xl border border-white/70 bg-white/80 p-4 shadow-md shadow-rose-100/30">
-      <p className="text-xs font-medium uppercase tracking-[0.22em] text-rose-600">{eyebrow}</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-slate-900 sm:text-[2rem]">{title}</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{children}</p>
-    </header>
-  )
-}
-
-export function Notice({ tone = 'rose', children }) {
-  return (
-    <div role={tone === 'rose' ? 'alert' : 'status'} className={`rounded-xl border p-4 text-sm leading-6 ${BADGE_TONES[tone]}`}>
+    <div role={tone === 'alert' ? 'alert' : 'status'} className={`on-paper px-4 py-3.5 text-sm ${TONES[tone]}`}>
       {children}
     </div>
   )
 }
 
 // The rule and the user's own values behind a result.
-export function Why({ children }) {
+export function Why({ label = 'Why am I seeing this?', children }) {
   if (!children) return null
   return (
-    <details className="mt-3 text-sm text-slate-600">
-      <summary className="cursor-pointer font-medium text-rose-700">Why am I seeing this?</summary>
-      <p className="mt-2 rounded-lg bg-slate-50 p-3 leading-6 [overflow-wrap:anywhere]">{children}</p>
+    <details className="mt-3 text-sm text-muted">
+      <summary className="w-max max-w-full text-accent underline underline-offset-4">{label}</summary>
+      <p className="max-w-[62ch] pt-2 [overflow-wrap:anywhere]">{children}</p>
     </details>
   )
 }
 
 // Shows loading and error states the same way on every page.
 export function LoadState({ isLoading, error, onRetry }) {
-  if (isLoading) return <Card><p role="status" className="text-sm text-slate-500">Loading...</p></Card>
+  if (isLoading) return <p role="status" className="text-muted">Loading...</p>
   if (!error) return null
   return (
     <Notice>

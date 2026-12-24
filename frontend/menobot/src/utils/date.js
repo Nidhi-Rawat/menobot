@@ -14,6 +14,9 @@ function format(iso, options) {
 
 export const formatDate = (iso) => format(iso, { day: 'numeric', month: 'long', year: 'numeric' })
 export const formatShortDate = (iso) => format(iso, { day: 'numeric', month: 'short' })
+export const formatDayMonth = (iso) => format(iso, { day: 'numeric', month: 'long' })
+export const formatWeekday = (iso) => format(iso, { weekday: 'long' })
+export const formatLongDay = (iso) => format(iso, { weekday: 'long', day: 'numeric', month: 'long' })
 export const formatMonth = (month) => format(`${month}-01`, { month: 'long', year: 'numeric' })
 
 // "2026-01" + 1 -> "2026-02"

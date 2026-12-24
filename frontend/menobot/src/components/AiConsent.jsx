@@ -21,7 +21,7 @@ function AiConsent({ onChange }) {
   if (user.aiConsent) {
     return (
       <div className="text-sm">
-        <button type="button" className="font-medium text-slate-600 hover:underline" onClick={() => save(false)}>Stop sharing with AI</button>
+        <button type="button" className="font-medium text-muted hover:underline" onClick={() => save(false)}>Stop sharing with AI</button>
         {error ? <Notice>{error}</Notice> : null}
       </div>
     )
@@ -29,13 +29,13 @@ function AiConsent({ onChange }) {
 
   return (
     <Card title="Do you want to use AI?">
-      <p className="text-sm leading-6 text-slate-700">If you agree, MenoBot sends the following to Groq, an outside AI provider:</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-700">
+      <p className="text-fg">If you agree, MenoBot sends the following to Groq, an outside AI provider:</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-fg">
         <li><strong>Chat:</strong> your question, recent chat messages, and only the health facts it needs, such as your phase.</li>
         <li><strong>Meals:</strong> the food group for today and a list of foods you can eat.</li>
         <li><strong>Insights:</strong> the averages shown on that page, only when you press the button.</li>
       </ul>
-      <p className="mt-2 text-sm leading-6 text-slate-700">
+      <p className="mt-2 text-fg">
         Your name and email are never added. AI never calculates your dates, scores or PCOS signs. You can stop any time, and
         everything except chat works without it.
       </p>

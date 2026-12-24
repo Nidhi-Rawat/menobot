@@ -15,14 +15,14 @@ function RangeCalendar({ startDate, endDate, onChange, min = '2000-01-01', max }
   }
 
   return (
-    <div className="max-w-md rounded-xl border border-slate-200 bg-white p-3">
+    <div className="max-w-md">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <Button variant="secondary" className="!px-3 !py-2" aria-label="Previous month" disabled={month <= min.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, -1))}>←</Button>
-        <p className="font-semibold text-slate-900" aria-live="polite">{formatMonth(month)}</p>
-        <Button variant="secondary" className="!px-3 !py-2" aria-label="Next month" disabled={month >= max.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}>→</Button>
+        <Button variant="secondary" className="!px-3 !py-1.5" aria-label="Previous month" disabled={month <= min.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, -1))}>←</Button>
+        <p className="text-fg" aria-live="polite">{formatMonth(month)}</p>
+        <Button variant="secondary" className="!px-3 !py-1.5" aria-label="Next month" disabled={month >= max.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}>→</Button>
       </div>
       <div className="grid grid-cols-7 gap-1">
-        {WEEKDAYS.map((name) => <span key={name} className="py-1 text-center text-xs text-slate-500">{name}</span>)}
+        {WEEKDAYS.map((name) => <span key={name} className="py-1 text-center text-xs text-muted">{name}</span>)}
         {Array.from({ length: blanks }, (_, index) => <span key={index} />)}
         {days.map((date) => {
           const isEdge = date === startDate || date === endDate
@@ -32,8 +32,8 @@ function RangeCalendar({ startDate, endDate, onChange, min = '2000-01-01', max }
               key={date} type="button" disabled={date < min || date > max} aria-label={formatDate(date)} aria-pressed={Boolean(isEdge || isInside)}
               onClick={() => handlePick(date)}
               className={[
-                'h-10 rounded-lg text-sm disabled:text-slate-300',
-                isEdge ? 'bg-rose-600 font-semibold text-white' : isInside ? 'bg-rose-100 text-rose-900' : 'text-slate-800 enabled:hover:bg-rose-50',
+                'h-10  text-sm disabled:text-[#a9b1a9]',
+                isEdge ? 'bg-brick-dark text-paper' : isInside ? 'bg-[#f0cdbd]' : 'enabled:hover:bg-edge',
               ].join(' ')}
             >
               {Number(date.slice(8))}

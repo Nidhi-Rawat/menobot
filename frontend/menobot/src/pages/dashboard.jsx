@@ -1,117 +1,136 @@
-import { Link } from 'react-router-dom'
-import CycleCalendar from '../components/CycleCalendar'
+import CyclePad from '../components/CyclePad'
 import EmptyStateCard from '../components/EmptyStateCard'
+import Pad from '../components/Pad'
 import PeriodAdvice from '../components/PeriodAdvice'
-import { Badge, ButtonLink, Card, LoadState, Notice, Why } from '../components/ui'
+import { Button, ButtonLink, Notice, TextLink, Why } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { getRecommendations } from '../services/api'
-import { formatDate, formatShortDate } from '../utils/date'
+import { formatDate, formatDayMonth, formatLongDay } from '../utils/date'
 
-const PAIN_TONES = { mild: 'green', moderate: 'amber', severe: 'rose' }
+const SECTION = 'mt-9 border-t border-line pt-8'
+const ITEM_TITLE = 'font-serif text-[1.4rem] leading-snug'
 
-function describeWait({ daysUntil, daysLate }) {
-  if (daysLate > 0) return `${daysLate} day${daysLate === 1 ? '' : 's'} later than expected`
-  if (daysUntil === 0) return 'Expected today'
-  return `In about ${daysUntil} day${daysUntil === 1 ? '' : 's'}`
+// Loading, error and first-use messages, written on a calendar page.
+function BlankPage({ children }) {
+  return (
+    <div className="mx-auto max-w-[460px]">
+      <h1 className="sr-only">Today</h1>
+      <Pad><div className="py-8">{children}</div></Pad>
+    </div>
+  )
 }
 
-const MoreLink = ({ to, children }) => (
-  <Link to={to} className="mt-3 inline-block text-sm font-semibold text-rose-700 hover:underline">{children}</Link>
-)
+function NextPeriod({ phase, prediction }) {
+  return (
+    <section>
+      <h2 className="text-muted">{phase.isLate ? 'Your period was expected on' : 'Next period (estimate)'}</h2>
+      <p className="mt-1.5 mb-2.5 font-serif text-[2.2rem] leading-[1.18] font-light sm:text-[2.6rem]">{formatLongDay(prediction.date)}</p>
+      <p>Likely between {formatDayMonth(prediction.earliest)} and {formatDayMonth(prediction.latest)}.</p>
+      {prediction.roughNote ? <p className="mt-2 text-sm text-muted">{prediction.roughNote}</p> : null}
+      <Why label="Why this date?">{prediction.reason}</Why>
+      {phase.isLate ? (
+        <div className="mt-5">
+          <p>Did your period start? Log it to update your calendar.</p>
+          <ButtonLink to="/periods" className="mt-3">Log a period</ButtonLink>
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
+function LogItem({ loggedToday, phase }) {
+  const isDone = loggedToday.flow && loggedToday.pain
+  return (
+    <li>
+      <h3 className={ITEM_TITLE}>{isDone ? 'Today is logged' : 'Log how you feel'}</h3>
+      <p>
+        {isDone ? 'You can change it any time today.' : loggedToday.flow ? 'Your flow is saved. Pain, mood and tiredness are not logged yet.' : 'Nothing is logged for today yet.'}
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <ButtonLink to="/pain" variant={isDone || phase.isLate ? 'secondary' : 'primary'}>{isDone ? 'Change today' : 'Log today'}</ButtonLink>
+        {phase.key === 'menstrual' ? <TextLink to="/periods">Log flow by day</TextLink> : null}
+      </div>
+    </li>
+  )
+}
 
 function Dashboard() {
   const { data, error, isLoading, reload } = useLoad(getRecommendations)
 
-  if (!data) return <div className="mx-auto max-w-6xl"><LoadState isLoading={isLoading} error={error} onRetry={reload} /></div>
-  if (!data.prediction) return <div className="mx-auto max-w-6xl"><EmptyStateCard /></div>
+  if (isLoading) return <BlankPage><p role="status" className="text-muted">Loading your calendar...</p></BlankPage>
+  if (error) {
+    return (
+      <BlankPage>
+        <div role="alert">
+          <h2 className="font-serif text-[1.75rem] leading-snug font-light">Your calendar could not be opened</h2>
+          <p className="mt-3 text-muted">{error}</p>
+          <Button className="mt-6" onClick={reload}>Try again</Button>
+        </div>
+      </BlankPage>
+    )
+  }
+  if (!data.prediction) return <BlankPage><EmptyStateCard /></BlankPage>
 
   const { phase, prediction, pain, meals, care, pcos } = data
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-[-0.04em] text-slate-900 sm:text-[2rem]">Cycle Dashboard</h1>
+    <div className="mx-auto grid max-w-[460px] items-start gap-10 md:max-w-[1044px] md:grid-cols-[minmax(320px,460px)_minmax(0,500px)] md:gap-10 xl:gap-[84px]">
+      <h1 className="sr-only">Today</h1>
+      <CyclePad pages={data.pages} today={data.today} phase={phase} prediction={prediction} />
 
-      <PeriodAdvice advice={data.periodAdvice} />
-      {pcos.level === 'several' ? (
-        <Notice tone="amber">
-          PCOS awareness: {pcos.message} <strong>{pcos.disclaimer}</strong>{' '}
-          <Link to="/pcos" className="font-semibold underline">See the signs</Link>
-        </Notice>
-      ) : null}
+      <div className="min-w-0">
+        <NextPeriod phase={phase} prediction={prediction} />
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card eyebrow="Today" title={phase.isLate ? 'Period is late' : `${phase.label} phase`}>
-          <p className="text-sm text-slate-600">Cycle day {phase.cycleDay}</p>
-          <Why>{phase.reason}</Why>
-          <MoreLink to="/periods">Log today&apos;s flow</MoreLink>
-        </Card>
-
-        <Card eyebrow="Next period (estimate)" title={formatDate(prediction.date)}>
-          <p className="text-sm text-slate-600">{describeWait(prediction)}</p>
-          <p className="mt-1 text-sm text-slate-600">
-            Likely between {formatShortDate(prediction.earliest)} and {formatShortDate(prediction.latest)}
-          </p>
-          {prediction.roughNote ? <p className="mt-2 text-sm font-medium text-amber-800">{prediction.roughNote}</p> : null}
-          <Why>{prediction.reason}</Why>
-        </Card>
-
-        <Card
-          eyebrow="Latest pain score" title={pain ? `${pain.score}/10` : 'No entry yet'}
-          badge={pain ? <Badge tone={PAIN_TONES[pain.category]}>{pain.category}</Badge> : null}
-        >
-          {pain ? (
-            <>
-              <p className="mb-1 text-xs text-slate-500">{pain.note}</p>
-              <p className="text-sm text-slate-600">Logged for {formatDate(pain.logDate)}</p>
-              <Why>{pain.reason}</Why>
-            </>
-          ) : null}
-          <MoreLink to="/pain">{pain ? 'Log today' : 'Log how you feel'}</MoreLink>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <CycleCalendar today={data.today} />
-
-        <div className="flex min-w-0 flex-col gap-4">
-          {phase.isLate ? (
-            <Card title="Did your period start?">
-              <p className="text-sm leading-6 text-slate-600">Log it to update your phase and prediction.</p>
-              <ButtonLink to="/periods" className="mt-3">Log a period</ButtonLink>
-            </Card>
-) : phase.ovulationDate ? (
-            <Card eyebrow="Estimate only" title="Ovulation and fertile days">
-              <p className="text-sm leading-6 text-slate-700">
-                Ovulation: around {formatDate(phase.ovulationDate)}
-                <br />
-                Fertile days: {formatShortDate(phase.fertileStart)} to {formatShortDate(phase.fertileEnd)}
-              </p>
-              <p className="mt-2 text-sm font-medium text-rose-700">Do not use this as contraception.</p>
-            </Card>
-          ) : null}
-
-          {care ? (
-            <Card eyebrow="Care for you" title={care.type}>
-              <p className="text-sm leading-6 text-slate-700">{care.advice}</p>
-              <Why>{care.reason}</Why>
-              <MoreLink to="/care">See yoga videos</MoreLink>
-            </Card>
+        <div className="mt-6 grid gap-3 empty:hidden">
+          <PeriodAdvice advice={data.periodAdvice} />
+          {pcos.level === 'several' ? (
+            <Notice tone="caution">
+              PCOS awareness: {pcos.message} <strong>{pcos.disclaimer}</strong> <TextLink to="/pcos">See the signs</TextLink>
+            </Notice>
           ) : null}
         </div>
-      </div>
 
-      <Card eyebrow="Meals for today" title={`Focus: ${meals.nutrient}`}>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {meals.meals.map(({ type, options }) => (
-            <li key={type} className="rounded-xl bg-slate-50 p-3 text-sm">
-              <span className="block text-xs font-medium capitalize text-slate-500">{type}</span>
-              <span className="font-semibold text-slate-900">{options[0]?.name ?? 'No dish fits your food limits'}</span>
+        <section className={SECTION}>
+          <h2 className="text-muted">What to do today</h2>
+          <ul className="mt-3 grid gap-8">
+            <LogItem loggedToday={data.loggedToday} phase={phase} />
+            <li>
+              <h3 className={ITEM_TITLE}>Eat for {meals.nutrient}</h3>
+              <dl className="mt-1.5">
+                {meals.meals.map(({ type, options }) => (
+                  <div key={type} className="grid grid-cols-[100px_1fr]">
+                    <dt className="text-muted capitalize">{type}</dt>
+                    <dd>{options[0]?.name ?? 'No dish fits your food limits'}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Why label="Why these dishes?">{meals.reason}</Why>
+              <TextLink to="/meals" className="mt-2 inline-block">Ingredients and more dishes</TextLink>
             </li>
-          ))}
-        </ul>
-        <Why>{meals.reason}</Why>
-        <MoreLink to="/meals">See ingredients, portions and more dishes</MoreLink>
-      </Card>
+            {care ? (
+              <li>
+                <h3 className={ITEM_TITLE}>{care.type}</h3>
+                <p>{care.advice}</p>
+                <p className="mt-2 text-sm text-muted">
+                  Your last pain score was {pain.score} out of 10 ({pain.category}), logged for {formatDate(pain.logDate)}. {pain.note}.
+                </p>
+                <Why>{care.reason}</Why>
+                <TextLink to="/care" className="mt-2 inline-block">See yoga videos</TextLink>
+              </li>
+            ) : null}
+          </ul>
+        </section>
+
+        <section className={`${SECTION} text-sm text-muted`}>
+          {!phase.isLate && phase.ovulationDate ? (
+            <p>
+              Ovulation is estimated around {formatDayMonth(phase.ovulationDate)}, with fertile days from {formatDayMonth(phase.fertileStart)} to{' '}
+              {formatDayMonth(phase.fertileEnd)}. <strong className="text-fg">Do not use this as contraception.</strong>
+            </p>
+          ) : null}
+          <Why label="Why this day and phase?">{phase.reason}</Why>
+        </section>
+      </div>
     </div>
   )
 }

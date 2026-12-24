@@ -1,32 +1,102 @@
+/* The app is a tear-off calendar on a dark green wall. Two surfaces: the wall and the paper. */
 @theme {
-  --font-sans: "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-sans: "Public Sans Variable", "Segoe UI", sans-serif;
+  --font-serif: "Literata Variable", Georgia, serif;
+
+  --text-xs: 0.9375rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.55;
+
+  --color-wall: #23453c;
+  --color-deep: #1b372f;
+  --color-rail: #101f1a;
+  --color-pin: #8fa198;
+  --color-paper: #f6f6f0;
+  --color-edge: #e4e5dc;
+  --color-ink: #1c2723;
+  --color-brick: #c8562b;
+  --color-brick-dark: #a8421c;
+}
+
+/* These change with the surface, so the same button or text works on both. */
+@theme inline {
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-fill: var(--fill);
+  --color-on-fill: var(--on-fill);
 }
 
 @layer base {
-  html {
-    font-family: var(--font-sans);
-    color: #0f172a;
-    background: #221e1f;
+  :root,
+  .on-wall {
+    --fg: #f6f6f0;
+    --muted: #c5d3cb;
+    --line: #47685d;
+    --accent: #f6f6f0;
+    --fill: #f6f6f0;
+    --on-fill: #1c2723;
+  }
+
+  .on-paper {
+    --fg: #1c2723;
+    --muted: #57635d;
+    --line: #cdd1c8;
+    --accent: #a8421c;
+    --fill: #23453c;
+    --on-fill: #f6f6f0;
+  }
+
+  .on-wall,
+  .on-paper {
+    color: var(--fg);
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background: transparent;
-  }
-
-  #root {
-    min-height: 100vh;
-  }
-
-  * {
-    box-sizing: border-box;
+    background: var(--color-wall);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
 
   button,
-  input,
-  textarea,
-  select {
-    font: inherit;
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* The torn bottom edge of a page that is already gone. */
+.torn {
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 82% 100%, 60% 62%, 38% 96%, 18% 66%, 0 88%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-turn {
+    animation: page-turn 0.28s ease-out;
+  }
+
+  @keyframes page-turn {
+    from {
+      transform: translateY(10px) rotate(0.7deg);
+      opacity: 0.4;
+    }
   }
 }

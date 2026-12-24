@@ -1,5 +1,5 @@
 const { getCycleLength, predictNextPeriod } = require("./cycle");
-const { getCurrentPhase } = require("./phase");
+const { getCurrentPhase, buildCyclePages } = require("./phase");
 const { calculatePain, hasPain } = require("./pain");
 const { assessPcos } = require("./pcos");
 const { fillEndDates, getPeriodAdvice } = require("./flow");
@@ -22,12 +22,17 @@ function buildRecommendations({ periods, days, pcosAnswers, savedIdeas, profile,
   const aiDishes = phase && savedIdeas?.planKey === getPlanKey(phase, profile, today) ? savedIdeas.dishes : [];
   const stats = buildStats({ periods: pastPeriods, days: pastDays, painDays, today });
 
+  const prediction = predictNextPeriod(startDates, today, profile.typicalCycleLength);
+  const todayEntry = pastDays.find((entry) => entry.logDate === today);
+
   return {
     today,
+    pages: buildCyclePages(pastPeriods, prediction, today, profile.typicalPeriodLength),
+    loggedToday: { flow: Boolean(todayEntry), pain: Boolean(todayEntry && hasPain(todayEntry)) },
     lastPeriod: pastPeriods.at(-1) || null,
     cycle,
     phase,
-    prediction: predictNextPeriod(startDates, today, profile.typicalCycleLength),
+    prediction,
     periodAdvice: getPeriodAdvice(pastPeriods, pastDays, today, profile),
     symptoms: latest || null,
     pain,

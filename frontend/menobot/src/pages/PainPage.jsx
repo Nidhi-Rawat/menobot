@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import ChoiceCards from '../components/ChoiceCards'
 import NewPeriodQuestion from '../components/NewPeriodQuestion'
-import { Badge, Button, ButtonLink, Card, Field, LoadState, Notice, PageHeader, Why } from '../components/ui'
+import { Badge, Button, ButtonLink, Card, Field, LoadState, Notice, Page, Why } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { getFlow, getSymptoms, saveSymptoms } from '../services/api'
 import { formatDate, getToday } from '../utils/date'
@@ -14,7 +14,7 @@ const SLIDERS = [
 ]
 // Flow has no default: "None" would wrongly say that the bleeding stopped.
 const DEFAULTS = { cramps: 1, mood: 1, fatigue: 1, flow: null }
-const TONES = { mild: 'green', moderate: 'amber', severe: 'rose' }
+const TONES = { mild: 'good', moderate: 'caution', severe: 'alert' }
 
 function PainPage() {
   const symptoms = useLoad(getSymptoms)
@@ -57,11 +57,10 @@ function PainPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4">
-      <PageHeader eyebrow="Pain log" title="How do you feel?">
-        Move each slider: 1 is minimal and 5 is severe. There is one entry per day, so saving the same day again updates it.
-      </PageHeader>
-
+    <Page
+      title="How do you feel?"
+      intro="Move each slider: 1 is minimal and 5 is severe. There is one entry per day, so saving the same day again updates it."
+    >
       <Card>
         <form onSubmit={handleSubmit}>
           <Field
@@ -69,31 +68,30 @@ function PainPage() {
             onChange={(event) => { setLogDate(event.target.value); setChanges({}); setSaved(null) }}
             hint={existing ? 'You already logged this day. Saving will update it.' : undefined}
           />
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="mt-7 grid gap-x-10 gap-y-7 md:grid-cols-2">
             {SLIDERS.map(({ name, label }) => (
-              <div key={name} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <div key={name}>
                 <div className="flex items-center justify-between">
-                  <label htmlFor={name} className="text-sm font-medium text-slate-700">{label}</label>
-                  <span className="text-sm font-semibold text-slate-900">{scores[name]}/5</span>
+                  <label htmlFor={name} className="text-sm font-medium text-fg">{label}</label>
+                  <span className="text-sm text-fg">{scores[name]}/5</span>
                 </div>
                 <input
                   id={name} name={name} type="range" min="1" max="5" step="1" value={scores[name]}
                   onChange={(event) => setChanges((current) => ({ ...current, [name]: Number(event.target.value) }))}
-                  className="mt-3 w-full accent-rose-600"
+                  className="mt-3 w-full accent-brick-dark"
                 />
-                <div className="flex justify-between text-xs text-slate-500"><span>1 minimal</span><span>5 severe</span></div>
+                <div className="flex justify-between text-xs text-muted"><span>1 minimal</span><span>5 severe</span></div>
               </div>
             ))}
           </div>
-          <div className="mt-4">
-            <p className="mb-2 text-sm font-medium text-slate-700">Bleeding (flow) on this day</p>
+          <div className="mt-7">
+            <p className="mb-2 text-sm font-medium text-fg">Bleeding (flow) on this day</p>
             <ChoiceCards name="flow" legend="Flow" options={FLOW_OPTIONS} value={scores.flow} onChange={(flow) => setChanges((current) => ({ ...current, flow }))} />
           </div>
-          {scores.flow === null ? <p className="mt-3 text-sm text-slate-600">Choose the bleeding on this day to save.</p> : null}
-          <Button type="submit" className="mt-4" disabled={isBusy || !isReady || scores.flow === null}>{isBusy ? 'Saving...' : 'Save entry'}</Button>
+          {scores.flow === null ? <p className="mt-3 text-sm text-muted">Choose the bleeding on this day to save.</p> : null}
+          <Button type="submit" className="mt-6" disabled={isBusy || !isReady || scores.flow === null}>{isBusy ? 'Saving...' : 'Save entry'}</Button>
         </form>
       </Card>
-
       <LoadState isLoading={symptoms.isLoading || flow.isLoading} error={symptoms.error || flow.error} onRetry={reload} />
       {error ? <Notice>{error}</Notice> : null}
 
@@ -102,9 +100,9 @@ function PainPage() {
           eyebrow={`Saved for ${formatDate(saved.logDate)}`} title={`Pain score ${saved.pain.score}/10`}
           badge={<Badge tone={TONES[saved.pain.category]}>{saved.pain.category}</Badge>}
         >
-          <p className="mt-1 text-xs text-slate-500">{saved.pain.note}</p>
+          <p className="mt-1 text-xs text-muted">{saved.pain.note}</p>
           <Why>{saved.pain.reason}</Why>
-          {saved.message ? <p className="mt-2 text-sm text-emerald-800">{saved.message}</p> : null}
+          {saved.message ? <p className="mt-2 text-sm text-fg">{saved.message}</p> : null}
           {saved.askNewPeriod ? (
             <div className="mt-3">
               <NewPeriodQuestion
@@ -116,7 +114,7 @@ function PainPage() {
           <ButtonLink to="/care" className="mt-4">See what may help</ButtonLink>
         </Card>
       ) : null}
-    </div>
+    </Page>
   )
 }
 

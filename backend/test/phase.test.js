@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getPhaseForDay, getCurrentPhase, buildCalendar } = require("../rules/phase");
+const { getPhaseForDay, getCurrentPhase, buildCalendar, buildCyclePages } = require("../rules/phase");
 const { predictNextPeriod } = require("../rules/cycle");
 
 const periods = [{ startDate: "2026-01-01", endDate: "2026-01-05" }];
@@ -53,6 +53,21 @@ test("a very short cycle gives no ovulation date instead of an impossible one", 
   const phase = getCurrentPhase(periods, 8, "2026-01-03");
   assert.deepEqual([phase.ovulationDate, phase.fertileStart, phase.fertileEnd], [null, null, null]);
   assert.match(phase.reason, /too short to estimate ovulation/);
+});
+
+test("calendar pages run from the last period to the last likely start, and agree with the current phase", () => {
+  const prediction = predictNextPeriod(["2026-01-01"], "2026-01-20"); // 29 Jan, plus or minus 5 days
+  const pages = buildCyclePages(periods, prediction, "2026-01-20");
+  assert.deepEqual([pages[0].date, pages.at(-1).date, pages.length], ["2026-01-01", "2026-02-03", 34]);
+  assert.equal(pages[19].phase, getCurrentPhase(periods, 28, "2026-01-20").key);
+  assert.deepEqual(pages.filter((page) => page.mayStart).map((page) => page.date).slice(0, 1), ["2026-01-24"]);
+});
+
+test("when the period is late the pages end today, and none exist without a period", () => {
+  const pages = buildCyclePages(periods, predictNextPeriod(["2026-01-01"], "2026-02-10"), "2026-02-10");
+  assert.equal(pages.at(-1).date, "2026-02-10");
+  assert.ok(!pages.some((page) => page.mayStart));
+  assert.deepEqual(buildCyclePages([], null, "2026-02-10"), []);
 });
 
 test("days before the first logged period have no phase", () => {

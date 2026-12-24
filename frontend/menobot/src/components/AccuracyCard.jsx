@@ -2,20 +2,20 @@ import { Badge, Card, Why } from './ui'
 
 function AccuracyCard({ accuracy }) {
   return (
-    <Card eyebrow="Checks itself" title="How good are these predictions?" badge={accuracy.count ? <Badge tone="sky">{accuracy.count} checked</Badge> : null}>
+    <Card eyebrow="Checks itself" title="How good are these predictions?" badge={accuracy.count ? <Badge tone="plain">{accuracy.count} checked</Badge> : null}>
       {accuracy.count ? (
         <>
-          <p className="text-sm leading-6 text-slate-700">
+          <p className="text-fg">
             On your own past cycles, the prediction missed by <strong>{accuracy.averageErrorDays} days</strong> on average.
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-slate-500">
+              <thead className="text-muted">
                 <tr><th className="py-1 font-medium">Cycle</th><th className="font-medium">Predicted</th><th className="font-medium">Real</th></tr>
               </thead>
-              <tbody className="text-slate-800">
+              <tbody className="text-fg">
                 {accuracy.tests.slice(-6).map((test) => (
-                  <tr key={test.cycle} className="border-t border-slate-100">
+                  <tr key={test.cycle} className="border-t border-line">
                     <td className="py-1.5">{test.cycle}</td><td>{test.predicted} days</td><td>{test.actual} days</td>
                   </tr>
                 ))}
@@ -27,7 +27,7 @@ function AccuracyCard({ accuracy }) {
           </Why>
         </>
       ) : (
-        <p className="text-sm leading-6 text-slate-600">{accuracy.reason}</p>
+        <p className="text-muted">{accuracy.reason}</p>
       )}
     </Card>
   )

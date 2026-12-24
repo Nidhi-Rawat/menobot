@@ -7,10 +7,10 @@ function EmptyStateCard({
   action = 'Log a period',
 }) {
   return (
-    <section className="rounded-xl border border-dashed border-rose-200 bg-white/90 p-6 shadow-md shadow-rose-100/20">
-      <h2 className="text-2xl font-semibold tracking-[-0.04em] text-slate-900">{title}</h2>
-      <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">{description}</p>
-      <ButtonLink to={to} className="mt-5">{action}</ButtonLink>
+    <section>
+      <h2 className="font-serif text-[1.75rem] leading-snug font-light">{title}</h2>
+      <p className="mt-3 max-w-[62ch] text-muted">{description}</p>
+      <ButtonLink to={to} className="mt-6">{action}</ButtonLink>
     </section>
   )
 }

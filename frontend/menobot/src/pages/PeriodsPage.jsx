@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import AccuracyCard from '../components/AccuracyCard'
+import CycleCalendar from '../components/CycleCalendar'
 import FlowLog from '../components/FlowLog'
 import PeriodAdvice from '../components/PeriodAdvice'
-import { Button, Card, Field, LoadState, Notice, PageHeader, Why } from '../components/ui'
+import { Button, Card, Field, LoadState, Notice, Page, Why } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { addPeriod, deletePeriod, getFlow, getPeriods, getRecommendations, updatePeriod } from '../services/api'
 import { formatDate, getToday } from '../utils/date'
@@ -58,10 +59,10 @@ function PeriodsPage() {
   const loadError = periods.error || results.error || flow.error
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-4">
-      <PageHeader eyebrow="Periods" title="Log your periods">
-        Add the first day, and the last day when it ends. You can add past periods too: more history means better estimates.
-      </PageHeader>
+    <Page
+      title="Log your periods"
+      intro="Add the first day, and the last day when it ends. You can add past periods too: more history means better estimates."
+    >
 
       <Card title={form.id ? 'Edit period' : 'Add a period'}>
         <form onSubmit={handleSubmit}>
@@ -80,18 +81,20 @@ function PeriodsPage() {
       </Card>
 
       {error ? <Notice>{error}</Notice> : null}
-      {message ? <Notice tone="green">{message}</Notice> : null}
+      {message ? <Notice tone="good">{message}</Notice> : null}
       <LoadState isLoading={periods.isLoading} error={loadError} onRetry={reloadAll} />
       {results.data ? <PeriodAdvice advice={results.data.periodAdvice} /> : null}
       {flow.data ? <FlowLog data={flow.data} onSaved={reloadAll} /> : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      {prediction ? <CycleCalendar key={periods.data?.map((period) => period.startDate + period.endDate).join()} today={results.data.today} /> : null}
+
+      <div className="grid gap-x-10 gap-y-9 lg:grid-cols-2">
         {prediction ? (
           <Card eyebrow="Next period (estimate)" title={formatDate(prediction.date)}>
-            <p className="text-sm leading-6 text-slate-600">
+            <p className="text-muted">
               Likely between {formatDate(prediction.earliest)} and {formatDate(prediction.latest)}.
             </p>
-            {prediction.roughNote ? <p className="mt-2 text-sm font-medium text-amber-800">{prediction.roughNote}</p> : null}
+            {prediction.roughNote ? <p className="mt-2 text-sm font-medium text-accent">{prediction.roughNote}</p> : null}
             <Why>{prediction.reason}</Why>
           </Card>
         ) : null}
@@ -100,22 +103,22 @@ function PeriodsPage() {
 
       {periods.data ? (
         <Card title={`Your periods (${periods.data.length})`}>
-          {periods.data.length === 0 ? <p className="text-sm text-slate-600">Nothing logged yet.</p> : null}
-          <ul className="divide-y divide-slate-100">
+          {periods.data.length === 0 ? <p className="text-sm text-muted">Nothing logged yet.</p> : null}
+          <ul className="divide-y divide-line">
             {[...periods.data].reverse().map((period) => (
               <li key={period.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <span className="text-sm text-slate-800">
+                <span className="text-sm text-fg">
                   {formatDate(period.startDate)}{period.endDate ? ` to ${formatDate(period.endDate)}` : ', last day not added'}
                 </span>
                 <span className="flex gap-2">
                   <Button
-                    variant="secondary" className="!px-3 !py-2" aria-label={`Edit period of ${formatDate(period.startDate)}`}
+                    variant="secondary" className="!px-3 !py-1.5" aria-label={`Edit period of ${formatDate(period.startDate)}`}
                     onClick={() => { setForm({ id: period.id, startDate: period.startDate, endDate: period.endDate || '' }); window.scrollTo({ top: 0 }) }}
                   >
                     Edit
                   </Button>
                   <Button
-                    variant="danger" className="!px-3 !py-2" aria-label={`Delete period of ${formatDate(period.startDate)}`}
+                    variant="danger" className="!px-3 !py-1.5" aria-label={`Delete period of ${formatDate(period.startDate)}`}
                     disabled={isBusy} onClick={() => handleDelete(period)}
                   >
                     Delete
@@ -126,7 +129,7 @@ function PeriodsPage() {
           </ul>
         </Card>
       ) : null}
-    </div>
+    </Page>
   )
 }
 

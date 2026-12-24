@@ -21,9 +21,9 @@ function NewPeriodQuestion({ date, onSaved, onClose }) {
   }
 
   return (
-    <Notice tone="sky">
+    <Notice tone="plain">
       <p>Did a new period start on {formatDate(date)}?</p>
-      {error ? <p className="mt-1 text-rose-700">{error}</p> : null}
+      {error ? <p className="mt-1 text-accent">{error}</p> : null}
       <div className="mt-2 flex flex-wrap gap-2">
         <Button className="!py-2" disabled={isBusy} onClick={handleYes}>Yes, it started</Button>
         <Button variant="secondary" className="!py-2" disabled={isBusy} onClick={onClose}>No, only save the flow</Button>
