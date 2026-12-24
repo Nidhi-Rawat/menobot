@@ -1,5 +1,7 @@
 # MenoBot
 
+**Live:** https://menobot.vercel.app (use the demo button to look around with synthetic data)
+
 A menstrual health web app that shows the reason behind every result.
 
 ## The problem
