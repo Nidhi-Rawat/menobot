@@ -29,7 +29,7 @@ test("flow is averaged by period day, and the heaviest day is found", () => {
 
 test("pain is averaged by cycle day, and entries before the first period are left out", () => {
   const stats = build({ painDays: [pain("2025-12-20", 5), pain("2026-01-02", 5), pain("2026-01-30", 3)] });
-  assert.deepEqual(stats.painByDay, [{ day: 2, average: 4.4, count: 2 }]);
+  assert.deepEqual(stats.painByDay, [{ day: 2, average: 3.2, count: 2 }]);
 });
 
 test("with too little data it says exactly what to log next", () => {

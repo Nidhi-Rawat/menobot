@@ -13,7 +13,7 @@ test("logging periods feeds prediction, phase, meals, care and calendar", async 
   for (const [start, end] of [[70, 66], [40, 36], [10, 6]]) {
     assert.equal((await user.call("POST", "/cycles", { startDate: daysAgo(start), endDate: daysAgo(end) })).status, 201);
   }
-  assert.equal((await user.call("POST", "/symptoms", SCORES)).body.pain.score, 5.2);
+  assert.equal((await user.call("POST", "/symptoms", SCORES)).body.pain.score, 4.8);
 
   const data = (await user.call("GET", "/recommendations")).body;
   assert.equal(data.prediction.date, daysAgo(-20));

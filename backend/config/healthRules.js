@@ -30,7 +30,7 @@ module.exports = {
     minMargin: 1, // project choice
   },
   pain: {
-    weights: { cramps: 0.4, mood: 0.2, fatigue: 0.2, flow: 0.2 }, // from the original project code
+    weights: { flow: 0.4, cramps: 0.2, mood: 0.2, fatigue: 0.2 }, // chosen by Nidhi, no medical source
     moderateFrom: 4, // NIH Pain Consortium scale: 4-6 moderate
     severeFrom: 7, // NIH Pain Consortium scale: 7-10 severe
   },

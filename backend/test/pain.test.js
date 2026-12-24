@@ -7,8 +7,15 @@ const entry = (logDate, cramps, mood, fatigue, flow) => ({ logDate, cramps, mood
 
 test("pain score covers its full range", () => {
   assert.equal(calculatePain({ cramps: 1, mood: 1, fatigue: 1, flow: 1 }).score, 2);
-  assert.equal(calculatePain({ cramps: 3, mood: 2, fatigue: 3, flow: 2 }).score, 5.2);
+  assert.equal(calculatePain({ cramps: 3, mood: 2, fatigue: 3, flow: 2 }).score, 4.8);
   assert.equal(calculatePain({ cramps: 5, mood: 5, fatigue: 5, flow: 5 }).score, 10);
+});
+
+test("flow counts for 40% and the other three for 20% each, and the reason says so", () => {
+  const base = { cramps: 1, mood: 1, fatigue: 1, flow: 1 };
+  const rise = (name) => Number((calculatePain({ ...base, [name]: 5 }).score - 2).toFixed(1));
+  assert.deepEqual(["flow", "cramps", "mood", "fatigue"].map(rise), [3.2, 1.6, 1.6, 1.6]);
+  assert.match(calculatePain(base).reason, /40% flow 1 \+ 20% cramps 1 \+ 20% mood 1 \+ 20% fatigue 1/);
 });
 
 test("every pain score says it is not a medical scale", () => {
