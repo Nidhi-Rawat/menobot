@@ -102,6 +102,7 @@ function PainPage() {
         >
           <p className="mt-1 text-xs text-muted">{saved.pain.note}</p>
           <Why>{saved.pain.reason}</Why>
+          {saved.pain.doctorAdvice ? <div className="mt-3"><Notice tone="caution">{saved.pain.doctorAdvice}</Notice></div> : null}
           {saved.message ? <p className="mt-2 text-sm text-fg">{saved.message}</p> : null}
           {saved.askNewPeriod ? (
             <div className="mt-3">

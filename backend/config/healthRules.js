@@ -33,6 +33,8 @@ module.exports = {
     weights: { flow: 0.4, cramps: 0.2, mood: 0.2, fatigue: 0.2 }, // chosen by Nidhi, no medical source
     moderateFrom: 4, // NIH Pain Consortium scale: 4-6 moderate
     severeFrom: 7, // NIH Pain Consortium scale: 7-10 severe
+    crampsNeverMildFrom: 5, // project choice: flow counts most in the score, so severe cramps alone would look mild
+    crampsDoctorAdviceFrom: 4, // project choice for the limit; the advice itself follows the NHS period pain page
   },
   pcos: {
     missedGapDays: 90, // project reading of NHS "missed your period 3 times in a row"

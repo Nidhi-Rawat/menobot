@@ -114,6 +114,7 @@ function Dashboard() {
                 <p className="mt-2 text-sm text-muted">
                   Your last pain score was {pain.score} out of 10 ({pain.category}), logged for {formatDate(pain.logDate)}. {pain.note}.
                 </p>
+                {pain.doctorAdvice ? <div className="mt-3"><Notice tone="caution">{pain.doctorAdvice}</Notice></div> : null}
                 <Why>{care.reason}</Why>
                 <TextLink to="/care" className="mt-2 inline-block">See yoga videos</TextLink>
               </li>

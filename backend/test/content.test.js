@@ -5,7 +5,7 @@ const { backtest, checkAccuracy } = require("../rules/accuracy");
 const { addDays } = require("../rules/dates");
 
 test("each pain category has its own kind of care", () => {
-  const typeFor = (category) => suggestCare({ category, score: 5 }).type;
+  const typeFor = (category) => suggestCare({ category, score: 5, reason: "" }).type;
   assert.deepEqual(["mild", "moderate", "severe"].map(typeFor), ["Stretching", "Gentle poses", "Relaxation and breathing"]);
 });
 

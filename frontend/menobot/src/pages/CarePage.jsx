@@ -27,7 +27,7 @@ function CarePage() {
               Your latest entry shows severe pain. If it is worse than usual, painkillers have not helped, you feel faint, or you
               could be pregnant, please see a doctor now.
             </Notice>
-          ) : null}
+          ) : data.pain.doctorAdvice ? <Notice tone="caution">{data.pain.doctorAdvice}</Notice> : null}
           <Card eyebrow={`Based on ${formatDate(data.pain.logDate)}`} title={data.care.type} badge={<Badge tone="plain">Pain {data.pain.score}/10</Badge>}>
             <p className="mb-4 text-fg">{data.care.advice}</p>
             <VideoList videos={data.care.videos} />
